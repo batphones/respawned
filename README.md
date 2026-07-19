@@ -1,36 +1,74 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Respawned
 
-## Getting Started
+A Letterboxd-style social catalog for video games — log what you play, rate
+it with pixel floppy disks, shelve a Top 4, and get genre/mood-based
+recommendations. Retro/Y2K skeuomorphic UI (beveled buttons, title-bar
+windows, CRT grain) over Next.js 14.
 
-First, run the development server:
+## Stack
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+- Next.js 14 (App Router) · TypeScript · Tailwind CSS
+- Prisma + Postgres (docker-compose for dev)
+- NextAuth (credentials + GitHub OAuth when keys are present)
+- IGDB (via Twitch OAuth) as the game-catalog source of truth
+
+## Getting started (mock mode — no DB or credentials needed)
+
+Node 20+ required (this machine: installed at `~/.local/node`; add
+`export PATH="$HOME/.local/node/bin:$PATH"` to your `~/.zshrc` to make it
+permanent).
+
+```sh
+npm install
+npm run dev        # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+All pages run from the bundled fixture catalog in `src/data/games.ts` and
+mock users/reviews in `src/data/mock.ts`. `/dev-components` previews the
+retro component library.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Going live with the database
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```sh
+npm run db:up        # start Postgres via docker compose (needs Docker)
+npm run db:migrate   # create tables from prisma/schema.prisma
+npm run db:sync      # seed Game table (fixture mode without IGDB creds)
+```
 
-## Learn More
+## IGDB credentials
 
-To learn more about Next.js, take a look at the following resources:
+1. Create a Twitch Developer app: https://dev.twitch.tv/console/apps
+2. Put `IGDB_CLIENT_ID` / `IGDB_CLIENT_SECRET` in `.env.local`
+   (see `.env.example`; never commit env files).
+3. `npm run db:sync` — now pulls the top-logged games from IGDB and
+   upserts them by `igdb_id`, including real cover URLs.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+The client (`src/lib/igdb.ts`) exchanges the id/secret for a Twitch app
+access token, caches it until expiry, throttles to stay inside IGDB's
+4 req/s limit, and memoizes identical queries for 10 minutes.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Auth
 
-## Deploy on Vercel
+NextAuth is wired at `/api/auth/*` (`src/lib/auth.ts`): email/password via
+the Credentials provider (bcrypt against `User.passwordHash`), plus GitHub
+OAuth that activates automatically when `GITHUB_ID`/`GITHUB_SECRET` exist.
+Set `NEXTAUTH_SECRET` (`openssl rand -base64 32`). Requires the database.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Layout of interesting bits
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Path | What |
+| --- | --- |
+| `src/components/retro/` | RetroWindow, RetroButton, RetroCheckbox/Radio, RatingControl (pixel floppies), GenreChip |
+| `src/components/ShatterHero.tsx` | GTA:SA-style shattered-glass landing hero (clip-path shards + mouse parallax) |
+| `src/app/globals.css` | palette CSS vars, profile UI skins (`[data-skin]`), CRT/grain overlay, retro scrollbars |
+| `src/lib/recommend.ts` | genre/mood affinity scoring for recommendations |
+| `src/lib/igdb.ts` | server-side IGDB client + Twitch token flow |
+| `scripts/sync-igdb.ts` | seed/sync the Game table (IGDB or fixture) |
+| `src/data/` | fixture catalog + mock users/reviews (mock mode) |
+
+## Roadmap (already scaffolded, not yet wired)
+
+- Persist reviews/favorites/follows through Prisma (models exist in
+  `prisma/schema.prisma`; forms currently run in mock mode)
+- RetroWindow sign-in page for NextAuth
+- Deploy target: Vercel + Neon/hosted Postgres (schema is compatible)

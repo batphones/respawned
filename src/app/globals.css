@@ -3,25 +3,126 @@
 @tailwind utilities;
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --vanilla: #f3e3b2;
+  --darkgreen: #46462a;
+  --bloodred: #74070d;
+  --bean: #310f10;
+
+  /* Default UI skin (overridden by [data-skin] variants below) */
+  --skin-bar: var(--bloodred);
+  --skin-accent: var(--bloodred);
+  --skin-surface: var(--vanilla);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* ---- Profile UI skins (Kaleidoscope-style scheme picker) ---- */
+[data-skin="scherzo"] {
+  --skin-bar: #8f4b8f;
+  --skin-accent: #c2452f;
+  --skin-surface: #d9e3c1;
+}
+[data-skin="antique"] {
+  --skin-bar: #5d2b23;
+  --skin-accent: #8a4a3a;
+  --skin-surface: #e8d3c3;
+}
+[data-skin="ice"] {
+  --skin-bar: #7f96ad;
+  --skin-accent: #4a6f96;
+  --skin-surface: #eef1f3;
+}
+[data-skin="onyx"] {
+  --skin-bar: #1a1a1a;
+  --skin-accent: #e0a800;
+  --skin-surface: #2b2b26;
+}
+[data-skin="bebox"] {
+  --skin-bar: #ffcc00;
+  --skin-accent: #2277cc;
+  --skin-surface: #f2f2ee;
+}
+[data-skin="system7"] {
+  --skin-bar: #4a4a5e;
+  --skin-accent: #9999cc;
+  --skin-surface: #e6e6e6;
 }
 
-body {
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
+/* ---- Paper-grain / CRT texture overlay ---- */
+.texture-overlay {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  opacity: 0.05;
+  background-image: repeating-linear-gradient(
+      0deg,
+      rgba(49, 15, 16, 0.7) 0px,
+      rgba(49, 15, 16, 0.7) 1px,
+      transparent 1px,
+      transparent 3px
+    ),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+  mix-blend-mode: multiply;
 }
 
-@layer utilities {
-  .text-balance {
-    text-wrap: balance;
+/* ---- Inset retro scrollbars ---- */
+.retro-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--darkgreen) var(--vanilla);
+}
+.retro-scroll::-webkit-scrollbar {
+  width: 14px;
+  height: 14px;
+}
+.retro-scroll::-webkit-scrollbar-track {
+  background: repeating-linear-gradient(
+    45deg,
+    #e4d094 0 2px,
+    #f3e3b2 2px 4px
+  );
+  border: 1px solid var(--darkgreen);
+  box-shadow: inset 1px 1px 0 rgba(49, 15, 16, 0.25);
+}
+.retro-scroll::-webkit-scrollbar-thumb {
+  background: var(--vanilla);
+  border: 1px solid var(--bean);
+  box-shadow:
+    inset 1px 1px 0 rgba(255, 255, 255, 0.65),
+    inset -1px -1px 0 rgba(49, 15, 16, 0.45);
+}
+.retro-scroll::-webkit-scrollbar-thumb:hover {
+  background: #f8eecb;
+}
+.retro-scroll::-webkit-scrollbar-corner {
+  background: var(--vanilla);
+}
+
+/* ---- Selection & focus ---- */
+::selection {
+  background: var(--bloodred);
+  color: var(--vanilla);
+}
+:focus-visible {
+  outline: 2px dashed var(--bloodred);
+  outline-offset: 2px;
+}
+
+/* ---- Shard hero helpers ---- */
+.shard {
+  transition:
+    transform 200ms ease,
+    filter 200ms ease;
+  will-change: transform;
+}
+.shard:hover,
+.shard:focus-visible {
+  filter: brightness(1.08) saturate(1.1);
+  z-index: 10;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shard,
+  .shard:hover {
+    transition: none;
+    transform: none !important;
   }
 }
