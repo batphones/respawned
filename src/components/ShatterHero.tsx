@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { getGame } from "@/data/games";
+import { coverArtFor } from "@/lib/covers";
 
 type Pt = [number, number];
 
@@ -81,14 +82,19 @@ export function ShatterHero() {
       />
       {SHARDS.map((shard, i) => {
         const game = getGame(shard.gameId)!;
+        const art = coverArtFor(game.id);
+        // Real key art behind a color tint; tint alone if no art exists
+        const tint = `linear-gradient(${120 + i * 40}deg, ${game.cover.from}D9 10%, ${game.cover.to}73 120%)`;
         return (
           <Link
             key={shard.genre}
             href={`/discover?genre=${shard.genre}`}
-            className="shard absolute inset-0 block"
+            className="shard absolute inset-0 block bg-cover bg-center"
             style={{
               clipPath: shard.clipPath,
-              background: `linear-gradient(${120 + i * 40}deg, ${game.cover.from} 10%, ${game.cover.to} 120%)`,
+              backgroundImage: art
+                ? `${tint}, url(${art})`
+                : `linear-gradient(${120 + i * 40}deg, ${game.cover.from} 10%, ${game.cover.to} 120%)`,
               transform: `translate(${mouse[0] * shard.depth * -0.5}px, ${mouse[1] * shard.depth * -0.5}px)`,
             }}
           >
@@ -110,7 +116,7 @@ export function ShatterHero() {
       {/* Centerpiece plate over the fracture origin */}
       <div className="pointer-events-none absolute left-1/2 top-1/2 z-20 -translate-x-1/2 -translate-y-1/2 text-center">
         <h1 className="border-2 border-bean bg-bloodred px-6 py-3 font-display text-4xl font-black tracking-tight text-vanilla shadow-window-lg sm:text-6xl">
-          Respawned
+          respawned.
         </h1>
         <p className="mx-auto mt-3 inline-block border-2 border-bean bg-vanilla px-3 py-1 font-mono text-xs text-bean shadow-window">
           pick a shard · find your next game

@@ -47,15 +47,33 @@ export default function ProfilePage({
 
   return (
     <div data-skin={user.skin} className="min-h-full">
-      {/* Banner uses the profile's chosen skin bar color */}
-      <div className="border-b-2 border-bean bg-skin-bar">
+      {/* Banner: custom image when set, else the skin bar color */}
+      <div
+        className="border-b-2 border-bean bg-skin-bar bg-cover bg-center"
+        style={
+          user.bannerUrl
+            ? {
+                backgroundImage: `linear-gradient(rgba(49,15,16,0.5), rgba(49,15,16,0.55)), url(${user.bannerUrl})`,
+              }
+            : undefined
+        }
+      >
         <div className="mx-auto flex max-w-6xl flex-wrap items-end gap-4 px-4 pb-4 pt-10">
-          <div
-            aria-hidden="true"
-            className="flex h-20 w-20 items-center justify-center border-2 border-bean bg-vanilla font-display text-4xl font-black text-bloodred shadow-window"
-          >
-            {user.displayName[0]}
-          </div>
+          {user.avatarUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element -- user-supplied host, can't allowlist ahead of time
+            <img
+              src={user.avatarUrl}
+              alt=""
+              className="h-20 w-20 border-2 border-bean bg-vanilla object-cover shadow-window"
+            />
+          ) : (
+            <div
+              aria-hidden="true"
+              className="flex h-20 w-20 items-center justify-center border-2 border-bean bg-vanilla font-display text-4xl font-black text-bloodred shadow-window"
+            >
+              {user.displayName[0]}
+            </div>
+          )}
           <div className="text-vanilla">
             <h1 className="font-display text-3xl font-black [text-shadow:1px_1px_0_rgba(49,15,16,0.6)]">
               {user.displayName}

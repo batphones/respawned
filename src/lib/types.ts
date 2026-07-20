@@ -58,6 +58,10 @@ export interface UserRecord {
   bio: string;
   pronouns?: string;
   skin: SkinId;
+  /** Custom profile picture URL; falls back to the initial-letter tile */
+  avatarUrl?: string;
+  /** Custom profile banner image URL; falls back to the skin bar color */
+  bannerUrl?: string;
   joined: string; // ISO date
   topFour: string[]; // game ids, ranked
   following: string[];
@@ -74,7 +78,7 @@ export type SkinId =
   | "system7";
 
 export const SKINS: { id: SkinId; label: string; blurb: string }[] = [
-  { id: "default", label: "Respawned", blurb: "House vanilla & blood red" },
+  { id: "default", label: "respawned.", blurb: "House vanilla & blood red" },
   { id: "scherzo", label: "Scherzo!", blurb: "Playful mauve chaos" },
   { id: "antique", label: "Antique", blurb: "Oxblood woodgrain" },
   { id: "ice", label: "Ice", blurb: "Cool platinum blue" },

@@ -1,0 +1,247 @@
+{
+  "disco-elysium": {
+    "rawgId": 262382,
+    "name": "Disco Elysium",
+    "coverUrl": "https://media.rawg.io/media/games/840/8408ad3811289a6a5830cae60fb0b62a.jpg"
+  },
+  "elden-ring": {
+    "rawgId": 326243,
+    "name": "Elden Ring",
+    "coverUrl": "https://media.rawg.io/media/games/b29/b294fdd866dcdb643e7bab370a552855.jpg"
+  },
+  "baldurs-gate-3": {
+    "rawgId": 324997,
+    "name": "Baldur's Gate III",
+    "coverUrl": "https://media.rawg.io/media/games/699/69907ecf13f172e9e144069769c3be73.jpg"
+  },
+  "half-life-2": {
+    "rawgId": 13537,
+    "name": "Half-Life 2",
+    "coverUrl": "https://media.rawg.io/media/games/b8c/b8c243eaa0fbac8115e0cdccac3f91dc.jpg"
+  },
+  "doom-eternal": {
+    "rawgId": 58777,
+    "name": "DOOM Eternal",
+    "coverUrl": "https://media.rawg.io/media/games/3ea/3ea3c9bbd940b6cb7f2139e42d3d443f.jpg"
+  },
+  "titanfall-2": {
+    "rawgId": 923,
+    "name": "Titanfall 2",
+    "coverUrl": "https://media.rawg.io/media/games/569/56978b5a77f13aa2ec5d09ec81d01cad.jpg"
+  },
+  "hollow-knight": {
+    "rawgId": 9767,
+    "name": "Hollow Knight",
+    "coverUrl": "https://media.rawg.io/media/games/4cf/4cfc6b7f1850590a4634b08bfab308ab.jpg"
+  },
+  "celeste": {
+    "rawgId": 22121,
+    "name": "Celeste",
+    "coverUrl": "https://media.rawg.io/media/games/594/59487800889ebac294c7c2c070d02356.jpg"
+  },
+  "hades": {
+    "rawgId": 274755,
+    "name": "Hades",
+    "coverUrl": "https://media.rawg.io/media/games/1f4/1f47a270b8f241e4676b14d39ec620f7.jpg"
+  },
+  "silent-hill-2": {
+    "rawgId": 868086,
+    "name": "Silent Hill 2",
+    "coverUrl": "https://media.rawg.io/media/games/09b/09b41c1a2c5761c5b1772a4ae238bb0e.jpg"
+  },
+  "resident-evil-4": {
+    "rawgId": 795632,
+    "name": "Resident Evil 4",
+    "coverUrl": "https://media.rawg.io/media/games/51a/51a404b9918a0b19fc704a3ca248c69f.jpg"
+  },
+  "signalis": {
+    "rawgId": 424978,
+    "name": "Signalis",
+    "coverUrl": "https://media.rawg.io/media/games/480/480295ba922318bb052d169174ec88aa.jpg"
+  },
+  "outer-wilds": {
+    "rawgId": 58764,
+    "name": "Outer Wilds",
+    "coverUrl": "https://media.rawg.io/media/games/9f4/9f418898f5415668ca47b5f4ab1ecfeb.jpg"
+  },
+  "portal-2": {
+    "rawgId": 4200,
+    "name": "Portal 2",
+    "coverUrl": "https://media.rawg.io/media/games/2ba/2bac0e87cf45e5b508f227d281c9252a.jpg"
+  },
+  "stardew-valley": {
+    "rawgId": 654,
+    "name": "Stardew Valley",
+    "coverUrl": "https://media.rawg.io/media/games/713/713269608dc8f2f40f5a670a14b2de94.jpg"
+  },
+  "cities-skylines": {
+    "rawgId": 10065,
+    "name": "Cities: Skylines",
+    "coverUrl": "https://media.rawg.io/media/games/25c/25c4776ab5723d5d735d8bf617ca12d9.jpg"
+  },
+  "civilization-vi": {
+    "rawgId": 10297,
+    "name": "Sid Meier’s Civilization VI",
+    "coverUrl": "https://media.rawg.io/media/games/997/997ab4d67e96fb20a4092383477d4463.jpg"
+  },
+  "into-the-breach": {
+    "rawgId": 13566,
+    "name": "Into the Breach",
+    "coverUrl": "https://media.rawg.io/media/games/800/800d07ca648a9778a8230f40088e0866.jpg"
+  },
+  "mario-kart-8-deluxe": {
+    "rawgId": 23165,
+    "name": "Mario Kart 8 Deluxe",
+    "coverUrl": "https://media.rawg.io/media/games/6f8/6f846e941c78cfbabe53cd67e55ced83.jpg"
+  },
+  "forza-horizon-5": {
+    "rawgId": 622492,
+    "name": "Forza Horizon 5",
+    "coverUrl": "https://media.rawg.io/media/games/082/082365507ff04d456c700157072d35db.jpg"
+  },
+  "street-fighter-6": {
+    "rawgId": 742771,
+    "name": "Street Fighter 6",
+    "coverUrl": "https://media.rawg.io/media/games/ce2/ce2463db40cec363f360c29ddcc56884.jpg"
+  },
+  "guilty-gear-strive": {
+    "rawgId": 374507,
+    "name": "Guilty Gear -Strive",
+    "coverUrl": "https://media.rawg.io/media/games/dfe/dfe14d30ed6fccd9db4ae79d3be51d54.jpg"
+  },
+  "zelda-tears-of-the-kingdom": {
+    "rawgId": 327239,
+    "name": "The Legend of Zelda: Tears of the Kingdom",
+    "coverUrl": "https://media.rawg.io/media/games/556/55684bfd048706f4266d331d70050b37.jpg"
+  },
+  "red-dead-redemption-2": {
+    "rawgId": 28,
+    "name": "Red Dead Redemption 2",
+    "coverUrl": "https://media.rawg.io/media/games/511/5118aff5091cb3efec399c808f8c598f.jpg"
+  },
+  "undertale": {
+    "rawgId": 13627,
+    "name": "Undertale",
+    "coverUrl": "https://media.rawg.io/media/games/ffe/ffed87105b14f5beff72ff44a7793fd5.jpg"
+  },
+  "dark-souls": {
+    "rawgId": 5538,
+    "name": "Dark Souls",
+    "coverUrl": "https://media.rawg.io/media/games/582/582b5518a52f5086d15dde128264b94d.jpg"
+  },
+  "bloodborne": {
+    "rawgId": 3387,
+    "name": "Bloodborne",
+    "coverUrl": "https://media.rawg.io/media/games/214/214b29aeff13a0ae6a70fc4426e85991.jpg"
+  },
+  "metal-gear-solid-3": {
+    "rawgId": 52369,
+    "name": "Metal Gear Solid 3: Snake Eater",
+    "coverUrl": "https://media.rawg.io/media/games/2c6/2c60e20bebae94ee080bdf0993253b4d.jpg"
+  },
+  "persona-5-royal": {
+    "rawgId": 339958,
+    "name": "Persona 5 Royal",
+    "coverUrl": "https://media.rawg.io/media/games/a9c/a9c789951de65da545d51f664b4f2ce0.jpg"
+  },
+  "chrono-trigger": {
+    "rawgId": 52800,
+    "name": "Chrono Trigger",
+    "coverUrl": "https://media.rawg.io/media/games/ae4/ae404f4e0f504131199703c09111bb78.jpg"
+  },
+  "super-metroid": {
+    "rawgId": 27022,
+    "name": "Super Metroid",
+    "coverUrl": "https://media.rawg.io/media/games/fc9/fc9bb16db9714d3731823fb0bf706533.jpg"
+  },
+  "super-mario-world": {
+    "rawgId": 24899,
+    "name": "Super Mario World",
+    "coverUrl": "https://media.rawg.io/media/games/3bb/3bb2c8d774c3a83eb2c17d0d3d51f020.jpg"
+  },
+  "pizza-tower": {
+    "rawgId": 914795,
+    "name": "Pizza Tower",
+    "coverUrl": "https://media.rawg.io/media/games/2d0/2d02bcfc07f4b5ed8623599ff999ee91.jpg"
+  },
+  "slay-the-spire": {
+    "rawgId": 28121,
+    "name": "Slay the Spire",
+    "coverUrl": "https://media.rawg.io/media/games/f52/f5206d55f918edf8ee07803101106fa6.jpg"
+  },
+  "balatro": {
+    "rawgId": 977316,
+    "name": "Balatro",
+    "coverUrl": "https://media.rawg.io/media/games/821/821a40bd0cc0ac7dfb3fe97a7878dc1f.jpg"
+  },
+  "dead-cells": {
+    "rawgId": 11726,
+    "name": "Dead Cells",
+    "coverUrl": "https://media.rawg.io/media/games/f90/f90ee1a4239247a822771c40488e68c5.jpg"
+  },
+  "amnesia-the-dark-descent": {
+    "rawgId": 13668,
+    "name": "Amnesia: The Dark Descent",
+    "coverUrl": "https://media.rawg.io/media/games/b54/b54598d1d5cc31899f4f0a7e3122a7b0.jpg"
+  },
+  "alan-wake-2": {
+    "rawgId": 580972,
+    "name": "Alan Wake 2",
+    "coverUrl": "https://media.rawg.io/media/games/5b9/5b963d7633cd640fa2dbc4069d1c6377.jpg"
+  },
+  "half-life-alyx": {
+    "rawgId": 392019,
+    "name": "Half-Life: Alyx",
+    "coverUrl": "https://media.rawg.io/media/games/855/8552c056d729f34c951c30f3cfef9da8.jpg"
+  },
+  "counter-strike-2": {
+    "rawgId": 965470,
+    "name": "Counter-Strike 2",
+    "coverUrl": "https://media.rawg.io/media/games/ec4/ec4b02bdb3eb5c6212992c19bc05697e.jpg"
+  },
+  "vampire-survivors": {
+    "rawgId": 685577,
+    "name": "Vampire Survivors",
+    "coverUrl": "https://media.rawg.io/media/games/501/501e7019925a3c692bf1c8062f07abe6.jpg"
+  },
+  "factorio": {
+    "rawgId": 10926,
+    "name": "Factorio",
+    "coverUrl": "https://media.rawg.io/media/games/7e4/7e4e22b76da131e9690d5757555093c2.jpg"
+  },
+  "animal-crossing-new-horizons": {
+    "rawgId": 421698,
+    "name": "Animal Crossing: New Horizons",
+    "coverUrl": "https://media.rawg.io/media/games/42f/42fe1abd4d7c11ca92d93a0fb0f8662b.jpg"
+  },
+  "tetris-effect": {
+    "rawgId": 58818,
+    "name": "Tetris Effect",
+    "coverUrl": "https://media.rawg.io/media/games/59d/59d568770eecc7b3f18fcedd314b68d3.jpg"
+  },
+  "the-witness": {
+    "rawgId": 2873,
+    "name": "The Witness",
+    "coverUrl": "https://media.rawg.io/media/games/00b/00b164224ebaf381104d0b215a37afb3.jpg"
+  },
+  "gta-san-andreas": {
+    "rawgId": 416,
+    "name": "Grand Theft Auto: San Andreas",
+    "coverUrl": "https://media.rawg.io/media/games/960/960b601d9541cec776c5fa42a00bf6c4.jpg"
+  },
+  "outer-wilds-echoes": {
+    "rawgId": 650649,
+    "name": "Outer Wilds - Echoes of the Eye",
+    "coverUrl": "https://media.rawg.io/media/screenshots/51a/51aa7f938f4937a1a085abd1b407921f.jpg"
+  },
+  "sekiro": {
+    "rawgId": 50734,
+    "name": "Sekiro: Shadows Die Twice",
+    "coverUrl": "https://media.rawg.io/media/games/67f/67f62d1f062a6164f57575e0604ee9f6.jpg"
+  },
+  "ftl-faster-than-light": {
+    "rawgId": 624,
+    "name": "FTL: Faster Than Light",
+    "coverUrl": "https://media.rawg.io/media/games/5f4/5f4780690dbf04900cbac5f05b9305f3.jpg"
+  }
+}

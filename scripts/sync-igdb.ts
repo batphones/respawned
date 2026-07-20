@@ -9,6 +9,7 @@
  * for fast local queries). Re-running refreshes synced metadata without
  * touching reviews or favorites.
  */
+import "./load-env";
 import { PrismaClient } from "@prisma/client";
 import {
   getPopularGames,
@@ -35,8 +36,8 @@ function fromIgdb(g: IgdbGame) {
     releaseDate: g.first_release_date
       ? new Date(g.first_release_date * 1000)
       : null,
-    igdbRating: g.total_rating ? g.total_rating / 20 : null, // 0–100 → 0–5
-    igdbRatingCount: g.total_rating_count ?? null,
+    extRating: g.total_rating ? g.total_rating / 20 : null, // 0–100 → 0–5
+    extRatingCount: g.total_rating_count ?? null,
     syncedAt: new Date(),
   };
 }
@@ -52,8 +53,8 @@ function fromFixture(g: (typeof GAMES)[number]) {
     summary: g.summary,
     developer: g.developer,
     releaseDate: new Date(`${g.year}-01-01`),
-    igdbRating: g.aggregateRating,
-    igdbRatingCount: g.ratingCount,
+    extRating: g.aggregateRating,
+    extRatingCount: g.ratingCount,
     syncedAt: new Date(),
   };
 }

@@ -21,6 +21,8 @@ model User {
   bio      String  @default("")
   pronouns String?
   skin     String  @default("default")
+  // Custom profile chrome — `image` (above) doubles as the avatar
+  bannerUrl String? @map("banner_url")
 
   accounts      Account[]
   sessions      Session[]
@@ -74,7 +76,9 @@ model VerificationToken {
 
 model Game {
   id     String @id @default(cuid())
-  igdbId Int    @unique @map("igdb_id")
+  // External catalog ids — at least one is set depending on the sync source
+  igdbId Int?   @unique @map("igdb_id")
+  rawgId Int?   @unique @map("rawg_id")
   slug   String @unique
 
   // Denormalized from IGDB for fast local queries/search
@@ -86,9 +90,9 @@ model Game {
   developer   String    @default("")
   releaseDate DateTime? @map("release_date")
 
-  // Aggregates carried from IGDB at sync time (local ratings live in Review)
-  igdbRating      Float? @map("igdb_rating")
-  igdbRatingCount Int?   @map("igdb_rating_count")
+  // Aggregates carried from the sync source (local ratings live in Review)
+  extRating      Float? @map("ext_rating")
+  extRatingCount Int?   @map("ext_rating_count")
 
   reviews       Review[]
   favoriteItems FavoriteItem[]

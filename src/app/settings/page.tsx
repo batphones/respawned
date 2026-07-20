@@ -48,6 +48,28 @@ export default function SettingsPage() {
           </label>
           <label className="block">
             <span className="mb-1 block font-mono text-xs uppercase text-darkgreen">
+              Profile picture URL
+            </span>
+            <input
+              type="url"
+              defaultValue={user.avatarUrl ?? ""}
+              placeholder="https://… (leave empty for the letter tile)"
+              className="w-full border-2 border-bean bg-vanilla px-3 py-2 font-mono text-sm text-bean shadow-pressed placeholder:text-darkgreen-faint focus:outline-none"
+            />
+          </label>
+          <label className="block">
+            <span className="mb-1 block font-mono text-xs uppercase text-darkgreen">
+              Profile banner URL
+            </span>
+            <input
+              type="url"
+              defaultValue={user.bannerUrl ?? ""}
+              placeholder="https://… (leave empty for your skin color)"
+              className="w-full border-2 border-bean bg-vanilla px-3 py-2 font-mono text-sm text-bean shadow-pressed placeholder:text-darkgreen-faint focus:outline-none"
+            />
+          </label>
+          <label className="block">
+            <span className="mb-1 block font-mono text-xs uppercase text-darkgreen">
               README.txt (bio)
             </span>
             <textarea

@@ -1,4 +1,5 @@
 import type { ReviewRecord, UserRecord } from "@/lib/types";
+import { coverArtFor } from "@/lib/covers";
 
 export const USERS: UserRecord[] = [
   {
@@ -28,6 +29,9 @@ export const USERS: UserRecord[] = [
     bio: "PS2-era apologist. If it doesn't have tank controls I don't trust it.",
     pronouns: "he/him",
     skin: "system7",
+    // Demo of custom profile picture + banner (other users keep defaults)
+    avatarUrl: coverArtFor("metal-gear-solid-3") ?? undefined,
+    bannerUrl: coverArtFor("silent-hill-2") ?? undefined,
     joined: "2025-11-20",
     topFour: [
       "silent-hill-2",

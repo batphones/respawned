@@ -35,7 +35,22 @@ npm run db:migrate   # create tables from prisma/schema.prisma
 npm run db:sync      # seed Game table (fixture mode without IGDB creds)
 ```
 
-## IGDB credentials
+## Game catalog sources
+
+Two interchangeable sources sync into the same `Game` table (pages never
+call external APIs directly):
+
+### RAWG (simplest — just an API key)
+
+1. Get a key at https://rawg.io/apidocs and set `RAWG_API_KEY` in `.env.local`.
+2. `npm run db:sync:rawg` — pulls the most-added games (3 pages of 40 by
+   default, `-- --pages N` for more), including real cover art, summaries,
+   and developers; upserts by `rawg_id`.
+
+RAWG's free tier (~20k requests/month) requires visible attribution — the
+site footer links back to RAWG. Client: `src/lib/rawg.ts`.
+
+### IGDB credentials
 
 1. Create a Twitch Developer app: https://dev.twitch.tv/console/apps
 2. Put `IGDB_CLIENT_ID` / `IGDB_CLIENT_SECRET` in `.env.local`

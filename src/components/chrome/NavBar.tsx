@@ -15,7 +15,7 @@ export function NavBar() {
       <nav className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2.5">
         <Link href="/" className="group flex items-baseline gap-2">
           <span className="font-display text-2xl font-black tracking-tight group-hover:text-vanilla-deep">
-            Respawned
+            respawned.
           </span>
           <span className="hidden font-pixel text-[9px] uppercase opacity-80 sm:inline">
             v0.1 // press start

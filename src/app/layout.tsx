@@ -33,8 +33,8 @@ const silkscreen = Silkscreen({
 
 export const metadata: Metadata = {
   title: {
-    default: "Respawned — log your play",
-    template: "%s // Respawned",
+    default: "respawned. — log your play",
+    template: "%s // respawned.",
   },
   description:
     "A social catalog for video games. Log what you play, rate it, shelve your favorites, and find your next obsession.",
