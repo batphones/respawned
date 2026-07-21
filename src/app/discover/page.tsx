@@ -3,6 +3,8 @@ import { RetroWindow } from "@/components/retro/RetroWindow";
 import { GameCard } from "@/components/GameCard";
 import { GenreChip } from "@/components/retro/GenreChip";
 import { GAMES, GENRES, gamesByGenre } from "@/data/games";
+import { GenreShelf } from "@/components/GenreShelf";
+import { GenreBackdrop } from "@/components/GenreBackdrop";
 
 export const metadata: Metadata = { title: "Discover" };
 
@@ -39,7 +41,42 @@ export default function DiscoverPage({
   searchParams: { genre?: string };
 }) {
   const genre = searchParams.genre;
-  const filtered = genre ? gamesByGenre(genre) : null;
+
+  // A picked shard/genre: ambient themed backdrop behind the VHS shelf
+  // plus the classic RetroWindow grid of every matching title
+  if (genre) {
+    const shelfGames = gamesByGenre(genre).sort(
+      (a, b) => b.ratingCount - a.ratingCount,
+    );
+    return (
+      <div className="relative">
+        <GenreBackdrop genre={genre} />
+        <div className="relative">
+          <GenreShelf genre={genre} games={shelfGames} />
+          <section className="mx-auto max-w-6xl px-4 pb-12">
+            <RetroWindow
+              title={`Shard: ${genre}`}
+              code={`${shelfGames.length} HITS //`}
+              as="section"
+            >
+              {shelfGames.length === 0 ? (
+                <p className="font-mono text-sm text-darkgreen">
+                  Nothing filed under “{genre}” yet.
+                </p>
+              ) : (
+                <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+                  {shelfGames.map((g) => (
+                    <GameCard key={g.id} game={g} />
+                  ))}
+                </div>
+              )}
+            </RetroWindow>
+          </section>
+        </div>
+      </div>
+    );
+  }
+
   const trending = [...GAMES]
     .sort((a, b) => b.ratingCount - a.ratingCount)
     .slice(0, 12);
@@ -54,65 +91,38 @@ export default function DiscoverPage({
       </header>
 
       <div className="flex flex-wrap gap-2">
-        <GenreChip label="All" href="/discover" tone={genre ? "outline" : "solid"} />
+        <GenreChip label="All" href="/discover" tone="solid" />
         {GENRES.map((g) => (
-          <GenreChip
-            key={g}
-            label={g}
-            href={`/discover?genre=${g}`}
-            tone={genre === g ? "solid" : "outline"}
-          />
+          <GenreChip key={g} label={g} href={`/discover?genre=${g}`} tone="outline" />
         ))}
       </div>
 
-      {filtered ? (
+      <RetroWindow title="Trending" code="HOT //" as="section">
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+          {trending.map((g) => (
+            <GameCard key={g.id} game={g} />
+          ))}
+        </div>
+      </RetroWindow>
+
+      {EDITORIAL.map((list) => (
         <RetroWindow
-          title={`Shard: ${genre}`}
-          code={`${filtered.length} HITS //`}
+          key={list.file}
+          title={list.title}
+          code={`FILE_${list.file} //`}
           as="section"
         >
-          {filtered.length === 0 ? (
-            <p className="font-mono text-sm text-darkgreen">
-              Nothing filed under “{genre}” yet.
-            </p>
-          ) : (
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
-              {filtered.map((g) => (
+          <p className="mb-4 font-mono text-xs text-darkgreen">{list.blurb}</p>
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+            {list.ids
+              .map((id) => GAMES.find((g) => g.id === id))
+              .filter((g): g is NonNullable<typeof g> => Boolean(g))
+              .map((g) => (
                 <GameCard key={g.id} game={g} />
               ))}
-            </div>
-          )}
+          </div>
         </RetroWindow>
-      ) : (
-        <>
-          <RetroWindow title="Trending" code="HOT //" as="section">
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
-              {trending.map((g) => (
-                <GameCard key={g.id} game={g} />
-              ))}
-            </div>
-          </RetroWindow>
-
-          {EDITORIAL.map((list) => (
-            <RetroWindow
-              key={list.file}
-              title={list.title}
-              code={`FILE_${list.file} //`}
-              as="section"
-            >
-              <p className="mb-4 font-mono text-xs text-darkgreen">{list.blurb}</p>
-              <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-                {list.ids
-                  .map((id) => GAMES.find((g) => g.id === id))
-                  .filter((g): g is NonNullable<typeof g> => Boolean(g))
-                  .map((g) => (
-                    <GameCard key={g.id} game={g} />
-                  ))}
-              </div>
-            </RetroWindow>
-          ))}
-        </>
-      )}
+      ))}
     </div>
   );
 }

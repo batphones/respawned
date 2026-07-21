@@ -243,5 +243,255 @@
     "rawgId": 624,
     "name": "FTL: Faster Than Light",
     "coverUrl": "https://media.rawg.io/media/games/5f4/5f4780690dbf04900cbac5f05b9305f3.jpg"
+  },
+  "doom-1993": {
+    "rawgId": 52884,
+    "name": "DOOM",
+    "coverUrl": "https://media.rawg.io/media/games/47b/47b50d880be8453bf9cda6e5c007bc26.jpg"
+  },
+  "bioshock": {
+    "rawgId": 4286,
+    "name": "BioShock",
+    "coverUrl": "https://media.rawg.io/media/games/bc0/bc06a29ceac58652b684deefe7d56099.jpg"
+  },
+  "resident-evil-2-remake": {
+    "rawgId": 58813,
+    "name": "Resident Evil 2",
+    "coverUrl": "https://media.rawg.io/media/games/053/053fc543bf488349610f1ae2d0c1b51b.jpg"
+  },
+  "dead-space": {
+    "rawgId": 638654,
+    "name": "Dead Space",
+    "coverUrl": "https://media.rawg.io/media/games/ea6/ea6a1382b15d749e15fdfbf0aece7689.jpg"
+  },
+  "outlast": {
+    "rawgId": 3790,
+    "name": "Outlast",
+    "coverUrl": "https://media.rawg.io/media/games/9dd/9ddabb34840ea9227556670606cf8ea3.jpg"
+  },
+  "shovel-knight": {
+    "rawgId": 3363,
+    "name": "Shovel Knight",
+    "coverUrl": "https://media.rawg.io/media/games/0a5/0a5085a3fbe26be9cf9f96ff8c12746d.jpg"
+  },
+  "ori-will-of-the-wisps": {
+    "rawgId": 28199,
+    "name": "Ori and the Will of the Wisps",
+    "coverUrl": "https://media.rawg.io/media/games/718/71891d2484a592d871e91dc826707e1c.jpg"
+  },
+  "super-mario-odyssey": {
+    "rawgId": 28026,
+    "name": "Super Mario Odyssey",
+    "coverUrl": "https://media.rawg.io/media/games/267/267bd0dbc496f52692487d07d014c061.jpg"
+  },
+  "rayman-legends": {
+    "rawgId": 3771,
+    "name": "Rayman Legends",
+    "coverUrl": "https://media.rawg.io/media/games/85c/85c8ae70e7cdf0105f06ef6bdce63b8b.jpg"
+  },
+  "xcom-2": {
+    "rawgId": 1256,
+    "name": "XCOM 2",
+    "coverUrl": "https://media.rawg.io/media/games/9bf/9bfac18ff678f41a4674250fa0e04a52.jpg"
+  },
+  "age-of-empires-2-de": {
+    "rawgId": 326253,
+    "name": "Age of Empires II: Definitive Edition",
+    "coverUrl": "https://media.rawg.io/media/games/945/9455733af10406794b0c1b8d117bca76.jpg"
+  },
+  "starcraft-2": {
+    "rawgId": 38067,
+    "name": "StarCraft II: Wings of Liberty",
+    "coverUrl": "https://media.rawg.io/media/games/5f7/5f7191716faebcf102a357c5c2889394.jpg"
+  },
+  "gran-turismo-7": {
+    "rawgId": 452633,
+    "name": "Gran Turismo 7",
+    "coverUrl": "https://media.rawg.io/media/games/3f6/3f6a04b856f23310d3c2f5be8c5963f7.jpg"
+  },
+  "need-for-speed-most-wanted": {
+    "rawgId": 58890,
+    "name": "Need For Speed: Most Wanted",
+    "coverUrl": "https://media.rawg.io/media/games/41b/41ba37b6a3e706dc1d27d49afbf0f72a.jpg"
+  },
+  "burnout-3-takedown": {
+    "rawgId": 28224,
+    "name": "Burnout 3: Takedown",
+    "coverUrl": "https://media.rawg.io/media/games/364/3642f0c38a105c8750c4b48097effc15.jpg"
+  },
+  "f-zero-gx": {
+    "rawgId": 56045,
+    "name": "F-Zero GX",
+    "coverUrl": "https://media.rawg.io/media/screenshots/426/426a5edaafc8327e7a0fbd67dd7c3408.jpg"
+  },
+  "art-of-rally": {
+    "rawgId": 319120,
+    "name": "art of rally",
+    "coverUrl": "https://media.rawg.io/media/games/f9a/f9a3b8c9d6ae61e29bd45782040d2c7e.jpg"
+  },
+  "trackmania": {
+    "rawgId": 331267,
+    "name": "TrackMania",
+    "coverUrl": "https://media.rawg.io/media/screenshots/6f4/6f473ae1a810ad2eff721b00a2d7173f.jpg"
+  },
+  "ridge-racer-type-4": {
+    "rawgId": 57705,
+    "name": "R4: Ridge Racer Type 4",
+    "coverUrl": "https://media.rawg.io/media/games/04f/04fbf67197a6b854483ae64861d46799.jpg"
+  },
+  "tekken-8": {
+    "rawgId": 850705,
+    "name": "Tekken 8",
+    "coverUrl": "https://media.rawg.io/media/games/ed3/ed3a5e9fab79022979de9ef420137f73.jpg"
+  },
+  "super-smash-bros-ultimate": {
+    "rawgId": 58829,
+    "name": "Super Smash Bros. Ultimate",
+    "coverUrl": "https://media.rawg.io/media/games/9f3/9f3c513b301d8d7250a64dd7e73c62df.jpg"
+  },
+  "mortal-kombat-11": {
+    "rawgId": 274480,
+    "name": "Mortal Kombat 11",
+    "coverUrl": "https://media.rawg.io/media/games/eb5/eb514db62d397c64288160d5bd8fd67a.jpg"
+  },
+  "dragon-ball-fighterz": {
+    "rawgId": 49225,
+    "name": "DRAGON BALL FighterZ",
+    "coverUrl": "https://media.rawg.io/media/games/96b/96b9420bbd4bd1b79bf2a67f7779733a.jpg"
+  },
+  "skullgirls": {
+    "rawgId": 9824,
+    "name": "Skullgirls",
+    "coverUrl": "https://media.rawg.io/media/games/416/4164ca654a339af5be8e63cc9c480c70.jpg"
+  },
+  "soulcalibur-vi": {
+    "rawgId": 50736,
+    "name": "SoulCalibur VI",
+    "coverUrl": "https://media.rawg.io/media/games/91b/91be1a00c767f9e3d79353e505d7f85a.jpg"
+  },
+  "king-of-fighters-xv": {
+    "rawgId": 647549,
+    "name": "The King of Fighters XV",
+    "coverUrl": "https://media.rawg.io/media/games/d93/d934b056174dae3f7dd8f46ba74eaf44.jpg"
+  },
+  "marvel-vs-capcom-2": {
+    "rawgId": 39475,
+    "name": "Marvel vs. Capcom 2: New Age of Heroes",
+    "coverUrl": "https://media.rawg.io/media/screenshots/a9c/a9cd8452eedbc6a6dd63c20a917ec0c3.jpg"
+  },
+  "the-sims-4": {
+    "rawgId": 42187,
+    "name": "The Sims 4",
+    "coverUrl": "https://media.rawg.io/media/games/e44/e445335e611b4ccf03af71fffcbd30a4.jpg"
+  },
+  "microsoft-flight-simulator": {
+    "rawgId": 717936,
+    "name": "microsoft flight simulator",
+    "coverUrl": "https://media.rawg.io/media/screenshots/cfa/cfa19409b8ca288cc2a933a5ec92a2bf.jpg"
+  },
+  "rimworld": {
+    "rawgId": 12130,
+    "name": "RimWorld",
+    "coverUrl": "https://media.rawg.io/media/screenshots/4d8/4d85fbe90066fdbef295a618640c4a82.jpg"
+  },
+  "kerbal-space-program": {
+    "rawgId": 2213,
+    "name": "Kerbal Space Program",
+    "coverUrl": "https://media.rawg.io/media/games/bda/bdab2603c0dc67268d0610449bc7df16.jpg"
+  },
+  "powerwash-simulator": {
+    "rawgId": 581104,
+    "name": "PowerWash Simulator",
+    "coverUrl": "https://media.rawg.io/media/games/659/65959a07c4e6dc7a9034993bbb3ba232.jpg"
+  },
+  "two-point-hospital": {
+    "rawgId": 51687,
+    "name": "Two Point Hospital",
+    "coverUrl": "https://media.rawg.io/media/games/2b9/2b90a0b4cafe05eefaa2698d6613dc7f.jpg"
+  },
+  "baba-is-you": {
+    "rawgId": 50839,
+    "name": "Baba Is You",
+    "coverUrl": "https://media.rawg.io/media/games/0bc/0bca854021e14ffa9005a85c4567d25c.jpg"
+  },
+  "return-of-the-obra-dinn": {
+    "rawgId": 46508,
+    "name": "Return Of The Obra Dinn",
+    "coverUrl": "https://media.rawg.io/media/games/052/052f9afc7aaeea3e2c5d46eafa92c64e.jpg"
+  },
+  "the-talos-principle": {
+    "rawgId": 12929,
+    "name": "The Talos Principle",
+    "coverUrl": "https://media.rawg.io/media/games/948/948fe7f00b6cba8472f5ecd07a455077.jpg"
+  },
+  "inside": {
+    "rawgId": 1450,
+    "name": "INSIDE",
+    "coverUrl": "https://media.rawg.io/media/games/d5a/d5a24f9f71315427fa6e966fdd98dfa6.jpg"
+  },
+  "binding-of-isaac-rebirth": {
+    "rawgId": 250,
+    "name": "The Binding of Isaac: Rebirth",
+    "coverUrl": "https://media.rawg.io/media/games/926/926928beb8a9f9b31cf202965aa4cbbc.jpg"
+  },
+  "enter-the-gungeon": {
+    "rawgId": 2574,
+    "name": "Enter the Gungeon",
+    "coverUrl": "https://media.rawg.io/media/games/3be/3be0e624424d3453005019799a760af2.jpg"
+  },
+  "risk-of-rain-2": {
+    "rawgId": 263590,
+    "name": "Risk of Rain 2",
+    "coverUrl": "https://media.rawg.io/media/games/238/238e2b2b24c9838626700c69cacf1e3a.jpg"
+  },
+  "halo-3": {
+    "rawgId": 28589,
+    "name": "Halo 3",
+    "coverUrl": "https://media.rawg.io/media/games/982/982ff61d574fed5e416cb1867b40d9b0.jpg"
+  },
+  "call-of-duty-4-modern-warfare": {
+    "rawgId": 4535,
+    "name": "Call of Duty 4: Modern Warfare",
+    "coverUrl": "https://media.rawg.io/media/games/9fb/9fbaea2168caea1f806546dfdaaeb1da.jpg"
+  },
+  "destiny-2": {
+    "rawgId": 32,
+    "name": "Destiny 2",
+    "coverUrl": "https://media.rawg.io/media/games/34b/34b1f1850a1c06fd971bc6ab3ac0ce0e.jpg"
+  },
+  "minecraft": {
+    "rawgId": 22509,
+    "name": "Minecraft",
+    "coverUrl": "https://media.rawg.io/media/games/b4e/b4e4c73d5aa4ec66bbf75375c4847a2b.jpg"
+  },
+  "terraria": {
+    "rawgId": 422,
+    "name": "Terraria",
+    "coverUrl": "https://media.rawg.io/media/games/f46/f466571d536f2e3ea9e815ad17177501.jpg"
+  },
+  "no-mans-sky": {
+    "rawgId": 2093,
+    "name": "No Man's Sky",
+    "coverUrl": "https://media.rawg.io/media/games/174/1743b3dd185bda4a7be349347d4064df.jpg"
+  },
+  "valheim": {
+    "rawgId": 248521,
+    "name": "Valheim",
+    "coverUrl": "https://media.rawg.io/media/games/adb/adb59be81367b19c2544457424bcf086.jpg"
+  },
+  "garrys-mod": {
+    "rawgId": 9721,
+    "name": "Garry's Mod",
+    "coverUrl": "https://media.rawg.io/media/games/48c/48cb04ca483be865e3a83119c94e6097.jpg"
+  },
+  "subnautica": {
+    "rawgId": 10419,
+    "name": "Subnautica",
+    "coverUrl": "https://media.rawg.io/media/games/739/73990e3ec9f43a9e8ecafe207fa4f368.jpg"
+  },
+  "roblox": {
+    "rawgId": 779,
+    "name": "ROBLOX",
+    "coverUrl": "https://media.rawg.io/media/games/3af/3af386b6e26be6741b711ae6215ef42f.jpg"
   }
 }

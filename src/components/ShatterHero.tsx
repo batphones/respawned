@@ -21,7 +21,7 @@ const SHARD_DEFS: {
   { genre: "RPG",        file: "01", gameId: "elden-ring",      ring: [[0, 26], [0, 0], [30, 0]],        depth: 14 },
   { genre: "FPS",        file: "02", gameId: "titanfall-2",     ring: [[30, 0], [68, 0]],                depth: 22 },
   { genre: "Horror",     file: "03", gameId: "signalis",        ring: [[68, 0], [100, 0], [100, 38]],    depth: 12 },
-  { genre: "Roguelike",  file: "04", gameId: "hades",           ring: [[100, 38], [100, 78]],            depth: 26 },
+  { genre: "Sandbox",    file: "04", gameId: "minecraft",       ring: [[100, 38], [100, 78]],            depth: 26 },
   { genre: "Racing",     file: "05", gameId: "forza-horizon-5", ring: [[100, 78], [100, 100], [62, 100]], depth: 16 },
   { genre: "Platformer", file: "06", gameId: "celeste",         ring: [[62, 100], [30, 100]],            depth: 24 },
   { genre: "Strategy",   file: "07", gameId: "into-the-breach", ring: [[30, 100], [0, 100], [0, 60]],    depth: 12 },

@@ -9,8 +9,7 @@ export type Genre =
   | "Fighting"
   | "Adventure"
   | "Sim"
-  | "Puzzle"
-  | "Roguelike";
+  | "Sandbox";
 
 export interface GameRecord {
   id: string; // slug used in routes

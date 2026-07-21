@@ -4,7 +4,9 @@
       "Bash(kill 24810)",
       "Bash(sed -i '' 's/\"respawned — log your play\"/\"respawned. — log your play\"/; s|\"%s // respawned\"|\"%s // respawned.\"|' src/app/layout.tsx)",
       "Bash(sed -i '' 's/>respawned</>respawned.</' src/components/chrome/NavBar.tsx src/components/chrome/Footer.tsx)",
-      "Bash(sed -i '' 's/label: \"respawned\"/label: \"respawned.\"/' src/lib/types.ts)"
+      "Bash(sed -i '' 's/label: \"respawned\"/label: \"respawned.\"/' src/lib/types.ts)",
+      "Bash(perl -i -0pe ' *)",
+      "Bash(grep -n '^    ,$' src/data/games.ts)"
     ]
   }
 }
