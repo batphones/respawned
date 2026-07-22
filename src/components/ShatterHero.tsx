@@ -69,7 +69,7 @@ export function ShatterHero() {
       onMouseMove={onMove}
       onMouseLeave={() => setMouse([0, 0])}
       aria-label="Pick a genre to explore"
-      className="relative h-[70vh] min-h-[480px] w-full overflow-hidden border-b-2 border-bean bg-bean"
+      className="relative h-[calc(100dvh-4rem)] min-h-[440px] w-full overflow-hidden border-b-2 border-bean bg-bean"
     >
       {/* faint map-paper texture behind the cracks */}
       <div

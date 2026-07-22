@@ -8,7 +8,25 @@ import { ReviewCard } from "@/components/ReviewCard";
 import { RatingDisplay } from "@/components/retro/RatingControl";
 import { getGame } from "@/data/games";
 import { getProfileView } from "@/lib/profile";
-import { SKINS } from "@/lib/types";
+import { SKINS, type FavoriteGame, type GameRecord, type Genre } from "@/lib/types";
+
+function favToRecord(f: FavoriteGame): GameRecord {
+  return {
+    id: f.slug,
+    igdbId: 0,
+    title: f.title,
+    year: 0,
+    developer: "",
+    genres: [] as Genre[],
+    platforms: [],
+    summary: "",
+    moods: [],
+    aggregateRating: 0,
+    ratingCount: 0,
+    cover: { from: "#310f10", to: "#74070d", ink: "#f3e3b2" },
+    coverUrl: f.coverUrl,
+  };
+}
 
 export function generateMetadata({
   params,
@@ -44,11 +62,13 @@ export default async function ProfilePage({
   const maxGenre = topGenres[0]?.[1] ?? 1;
   const skin = SKINS.find((s) => s.id === user.skin);
 
-  const topFourGames = user.topFour.map((id) => getGame(id));
-  const favGame = topFourGames[0];
-  const otherFaves = [topFourGames[1], topFourGames[2], topFourGames[3]];
+  const favRecords = user.favoriteGames.map(
+    (f) => getGame(f.slug) ?? favToRecord(f),
+  );
+  const favGame = favRecords[0];
+  const otherFaves = [favRecords[1], favRecords[2], favRecords[3]];
 
-  const gameSlot = (g: (typeof topFourGames)[number], n: number) =>
+  const gameSlot = (g: GameRecord | undefined, n: number) =>
     g ? (
       <GameCard game={g} />
     ) : (
@@ -148,6 +168,41 @@ export default async function ProfilePage({
           {/* fav character, soundtrack, etc */}
           <div className="col-span-2 lg:col-span-3 lg:col-start-2 lg:row-start-2">
             <RetroWindow title="Favorites" code="PICKS //" skinned className="h-full">
+              {user.favoriteCharacters.length > 0 && (
+                <div className="mb-4">
+                  <span className="mb-2 block font-mono text-[11px] uppercase text-darkgreen">
+                    Favorite characters
+                  </span>
+                  <ul className="flex flex-wrap gap-2">
+                    {user.favoriteCharacters.map((c, i) => (
+                      <li
+                        key={`${c.name}-${i}`}
+                        className="flex items-center gap-2 border-2 border-bean bg-vanilla px-2 py-1 shadow-bevel"
+                      >
+                        <span className="font-body text-sm font-semibold text-bean">
+                          {c.name}
+                        </span>
+                        {c.gameTitle &&
+                          (c.gameSlug ? (
+                            <Link
+                              href={`/game/${c.gameSlug}`}
+                              className="font-mono text-[10px] text-darkgreen hover:underline"
+                            >
+                              / {c.gameTitle}
+                            </Link>
+                          ) : (
+                            <span className="font-mono text-[10px] text-darkgreen">
+                              / {c.gameTitle}
+                            </span>
+                          ))}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              <span className="mb-2 block font-mono text-[11px] uppercase text-darkgreen">
+                Soundtrack picks
+              </span>
               {user.soundtracks.length === 0 ? (
                 <p className="font-mono text-sm text-darkgreen">
                   No soundtrack picks yet. Add one from any game&apos;s page.

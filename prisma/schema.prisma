@@ -19,13 +19,15 @@ datasource db {
 model Profile {
   id String @id @db.Uuid // == auth.users.id
 
-  username    String  @unique
-  displayName String? @map("display_name")
-  bio         String  @default("")
-  pronouns    String?
-  skin        String  @default("default")
-  avatarUrl   String? @map("avatar_url")
-  bannerUrl   String? @map("banner_url")
+  username           String  @unique
+  displayName        String? @map("display_name")
+  bio                String  @default("")
+  pronouns           String?
+  skin               String  @default("default")
+  avatarUrl          String? @map("avatar_url")
+  bannerUrl          String? @map("banner_url")
+  favoriteGames      Json?   @map("favorite_games") // [{slug,title,coverUrl}]
+  favoriteCharacters Json?   @map("favorite_characters") // [{name,gameSlug,gameTitle}]
 
   reviews             Review[]
   favoriteLists       FavoriteList[]

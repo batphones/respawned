@@ -32,6 +32,18 @@ export interface GameRecord {
   coverUrl?: string | null;
 }
 
+export interface FavoriteGame {
+  slug: string;
+  title: string;
+  coverUrl: string | null;
+}
+
+export interface FavoriteCharacter {
+  name: string;
+  gameSlug: string;
+  gameTitle: string;
+}
+
 /** Lightweight game hit from the RAWG search typeahead (or fixture fallback). */
 export interface GameSearchResult {
   slug: string; // stable id used as the review/community gameId

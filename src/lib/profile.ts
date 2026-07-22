@@ -1,6 +1,8 @@
 import "server-only";
 import { prisma } from "@/lib/prisma";
 import { getUser, reviewsByUser } from "@/data/mock";
+import { getGame } from "@/data/games";
+import { coverArtFor } from "@/lib/covers";
 import {
   getDbReviewsForUser,
   getSoundtrackRecsByUser,
@@ -9,6 +11,7 @@ import {
   type UserSoundtrackView,
   type FeaturedScreenshotView,
 } from "@/lib/community";
+import type { FavoriteGame, FavoriteCharacter } from "@/lib/types";
 
 export interface ProfileView {
   source: "mock" | "db";
@@ -20,12 +23,27 @@ export interface ProfileView {
   avatarUrl: string | null;
   bannerUrl: string | null;
   joined: string; // YYYY-MM-DD
-  topFour: string[]; // game slugs (mock only for now)
+  favoriteGames: FavoriteGame[];
+  favoriteCharacters: FavoriteCharacter[];
   followers: number;
   following: number;
   reviews: DbReviewView[]; // shaped diary entries (gameTitle carried)
   soundtracks: UserSoundtrackView[];
   screenshots: FeaturedScreenshotView[];
+}
+
+// The JSON columns are untyped at the DB level — narrow them defensively.
+function asFavGames(v: unknown): FavoriteGame[] {
+  if (!Array.isArray(v)) return [];
+  return v
+    .filter((x): x is FavoriteGame => Boolean(x && typeof x === "object" && "slug" in x))
+    .slice(0, 4);
+}
+function asFavChars(v: unknown): FavoriteCharacter[] {
+  if (!Array.isArray(v)) return [];
+  return v
+    .filter((x): x is FavoriteCharacter => Boolean(x && typeof x === "object" && "name" in x))
+    .slice(0, 6);
 }
 
 /**
@@ -49,7 +67,15 @@ export async function getProfileView(
       avatarUrl: mock.avatarUrl ?? null,
       bannerUrl: mock.bannerUrl ?? null,
       joined: mock.joined,
-      topFour: mock.topFour,
+      favoriteGames: mock.topFour
+        .map((slug) => {
+          const g = getGame(slug);
+          return g
+            ? { slug: g.id, title: g.title, coverUrl: coverArtFor(g.id) }
+            : null;
+        })
+        .filter((x): x is FavoriteGame => Boolean(x)),
+      favoriteCharacters: [],
       followers: mock.followers.length,
       following: mock.following.length,
       reviews: reviewsByUser(mock.username).map((r) => ({
@@ -83,7 +109,8 @@ export async function getProfileView(
       avatarUrl: p.avatarUrl,
       bannerUrl: p.bannerUrl,
       joined: p.createdAt.toISOString().slice(0, 10),
-      topFour: [],
+      favoriteGames: asFavGames(p.favoriteGames),
+      favoriteCharacters: asFavChars(p.favoriteCharacters),
       followers,
       following,
       reviews,
@@ -103,6 +130,8 @@ export interface MyProfile {
   skin: string;
   avatarUrl: string;
   bannerUrl: string;
+  favoriteGames: FavoriteGame[];
+  favoriteCharacters: FavoriteCharacter[];
 }
 
 /** The signed-in user's editable profile (for the settings form), or null. */
@@ -118,6 +147,8 @@ export async function getMyProfile(userId: string): Promise<MyProfile | null> {
       skin: p.skin,
       avatarUrl: p.avatarUrl ?? "",
       bannerUrl: p.bannerUrl ?? "",
+      favoriteGames: asFavGames(p.favoriteGames),
+      favoriteCharacters: asFavChars(p.favoriteCharacters),
     };
   } catch {
     return null;

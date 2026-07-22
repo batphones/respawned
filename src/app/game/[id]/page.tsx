@@ -107,7 +107,14 @@ export default async function GamePage({ params }: { params: { id: string } }) {
       </RetroWindow>
 
       <SoundtrackRecsPanel
-        gameId={game.id}
+        game={{
+          slug: game.id,
+          title: game.title,
+          coverUrl: game.coverUrl ?? null,
+          year: game.year || null,
+          genres: game.genres,
+          platforms: game.platforms,
+        }}
         recs={soundtrackRecs}
         isLoggedIn={Boolean(user)}
       />

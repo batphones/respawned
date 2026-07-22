@@ -4,7 +4,14 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { RetroWindow } from "@/components/retro/RetroWindow";
 import { RetroButton } from "@/components/retro/RetroButton";
-import { SKINS, type SkinId } from "@/lib/types";
+import { GameSearchSelect } from "@/components/GameSearchSelect";
+import {
+  SKINS,
+  type SkinId,
+  type FavoriteGame,
+  type FavoriteCharacter,
+  type GameSearchResult,
+} from "@/lib/types";
 import { updateProfile } from "@/app/actions/profile";
 import type { MyProfile } from "@/lib/profile";
 
@@ -21,6 +28,40 @@ export function SettingsForm({ profile }: { profile: MyProfile }) {
   const [bio, setBio] = useState(profile.bio);
   const [skin, setSkin] = useState<SkinId>((profile.skin as SkinId) || "default");
 
+  const [favGames, setFavGames] = useState<FavoriteGame[]>(profile.favoriteGames);
+  const [favChars, setFavChars] = useState<FavoriteCharacter[]>(
+    profile.favoriteCharacters,
+  );
+  const [charGame, setCharGame] = useState<GameSearchResult | null>(null);
+  const [charName, setCharName] = useState("");
+
+  function addFavGame(g: GameSearchResult | null) {
+    if (!g) return;
+    setFavGames((cur) =>
+      cur.length >= 4 || cur.some((x) => x.slug === g.slug)
+        ? cur
+        : [...cur, { slug: g.slug, title: g.title, coverUrl: g.coverUrl }],
+    );
+  }
+  function addFavChar() {
+    const name = charName.trim();
+    if (!name) return;
+    setFavChars((cur) =>
+      cur.length >= 6
+        ? cur
+        : [
+            ...cur,
+            {
+              name,
+              gameSlug: charGame?.slug ?? "",
+              gameTitle: charGame?.title ?? "",
+            },
+          ],
+    );
+    setCharName("");
+    setCharGame(null);
+  }
+
   function onSave(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
@@ -33,6 +74,8 @@ export function SettingsForm({ profile }: { profile: MyProfile }) {
         bannerUrl,
         bio,
         skin,
+        favoriteGames: favGames,
+        favoriteCharacters: favChars,
       });
       if (res.ok) {
         setSaved(true);
@@ -151,6 +194,110 @@ export function SettingsForm({ profile }: { profile: MyProfile }) {
             />
           </label>
         </div>
+      </RetroWindow>
+
+      <RetroWindow title="Favorite games" code={`TOP ${favGames.length}/4 //`}>
+        <p className="mb-3 font-mono text-xs text-darkgreen">
+          Search and pick up to 4 — they headline your profile.
+        </p>
+        {favGames.length < 4 && (
+          <div className="mb-3">
+            {/* value stays null so the bar keeps searching for the next pick */}
+            <GameSearchSelect value={null} onChange={addFavGame} />
+          </div>
+        )}
+        {favGames.length === 0 ? (
+          <p className="font-mono text-xs text-darkgreen-soft">No favorites yet.</p>
+        ) : (
+          <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {favGames.map((g, i) => (
+              <li
+                key={g.slug}
+                className="relative border-2 border-bean bg-vanilla p-1 shadow-bevel"
+              >
+                <span className="absolute -left-1.5 -top-1.5 z-10 flex h-5 w-5 items-center justify-center border-2 border-bean bg-bloodred font-pixel text-[8px] text-vanilla">
+                  {i + 1}
+                </span>
+                <button
+                  type="button"
+                  aria-label={`Remove ${g.title}`}
+                  onClick={() => setFavGames((cur) => cur.filter((x) => x.slug !== g.slug))}
+                  className="absolute -right-1.5 -top-1.5 z-10 flex h-5 w-5 items-center justify-center border-2 border-bean bg-vanilla font-mono text-[10px] text-bloodred shadow-bevel hover:bg-vanilla-soft"
+                >
+                  ✕
+                </button>
+                {g.coverUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={g.coverUrl} alt="" className="aspect-[3/4] w-full object-cover" />
+                ) : (
+                  <span className="flex aspect-[3/4] items-center justify-center bg-vanilla-deep font-pixel text-[8px] uppercase text-darkgreen">
+                    no art
+                  </span>
+                )}
+                <span className="mt-1 block truncate font-body text-[11px] font-semibold text-bean">
+                  {g.title}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </RetroWindow>
+
+      <RetroWindow title="Favorite characters" code={`${favChars.length}/6 //`}>
+        <p className="mb-3 font-mono text-xs text-darkgreen">
+          Name a character, and search the game they&apos;re from.
+        </p>
+        <div className="mb-3 space-y-2">
+          <input
+            type="text"
+            value={charName}
+            onChange={(e) => setCharName(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                addFavChar();
+              }
+            }}
+            placeholder="Character name (e.g. 2B, Arthur Morgan)"
+            className="w-full border-2 border-bean bg-vanilla px-3 py-2 font-body text-sm text-bean shadow-pressed placeholder:text-darkgreen-faint focus:outline-none"
+          />
+          <div className="flex flex-wrap items-end gap-2">
+            <div className="min-w-0 flex-1">
+              <span className="mb-1 block font-mono text-[10px] uppercase text-darkgreen">
+                From game (optional)
+              </span>
+              <GameSearchSelect value={charGame} onChange={setCharGame} />
+            </div>
+            <RetroButton type="button" onClick={addFavChar} disabled={!charName.trim()}>
+              + Add
+            </RetroButton>
+          </div>
+        </div>
+        {favChars.length === 0 ? (
+          <p className="font-mono text-xs text-darkgreen-soft">No characters yet.</p>
+        ) : (
+          <ul className="flex flex-wrap gap-2">
+            {favChars.map((c, i) => (
+              <li
+                key={`${c.name}-${i}`}
+                className="flex items-center gap-2 border-2 border-bean bg-vanilla px-2 py-1 shadow-bevel"
+              >
+                <span className="font-body text-sm font-semibold text-bean">{c.name}</span>
+                {c.gameTitle && (
+                  <span className="font-mono text-[10px] text-darkgreen">/ {c.gameTitle}</span>
+                )}
+                <button
+                  type="button"
+                  aria-label={`Remove ${c.name}`}
+                  onClick={() => setFavChars((cur) => cur.filter((_, j) => j !== i))}
+                  className="font-mono text-[11px] text-bloodred hover:underline"
+                >
+                  ✕
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
       </RetroWindow>
 
       <RetroWindow title="UI skin" code="THEME //">

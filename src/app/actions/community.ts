@@ -46,8 +46,17 @@ export async function voteOnPoll(
   return { ok: true };
 }
 
+const GameRef = z.object({
+  slug: z.string().min(1),
+  title: z.string().min(1),
+  coverUrl: z.string().nullable().default(null),
+  year: z.number().nullable().default(null),
+  genres: z.array(z.string()).default([]),
+  platforms: z.array(z.string()).default([]),
+});
+
 const SoundtrackInput = z.object({
-  gameId: z.string().min(1),
+  game: GameRef,
   trackTitle: z.string().min(1, "Track title is required.").max(200),
   artist: z.string().max(200).default(""),
   url: z.string().url("Enter a valid link."),
@@ -55,6 +64,23 @@ const SoundtrackInput = z.object({
 });
 
 export type SoundtrackInput = z.input<typeof SoundtrackInput>;
+
+/** Ensure a game row exists (id = slug), matching the fixture seed. */
+async function ensureGame(g: z.infer<typeof GameRef>) {
+  await prisma.game.upsert({
+    where: { id: g.slug },
+    create: {
+      id: g.slug,
+      slug: g.slug,
+      title: g.title,
+      coverUrl: g.coverUrl,
+      genres: g.genres,
+      platforms: g.platforms,
+      releaseDate: g.year ? new Date(`${g.year}-01-01`) : null,
+    },
+    update: {},
+  });
+}
 
 const ALLOWED_HOSTS = [
   "youtube.com",
@@ -88,9 +114,10 @@ export async function submitSoundtrackRec(
   }
 
   try {
+    await ensureGame(parsed.data.game); // upsert so the FK resolves for RAWG games
     await prisma.soundtrackRec.create({
       data: {
-        gameId: parsed.data.gameId,
+        gameId: parsed.data.game.slug,
         userId: user.id,
         trackTitle: parsed.data.trackTitle,
         artist: parsed.data.artist,
@@ -102,7 +129,7 @@ export async function submitSoundtrackRec(
     return { ok: false, error: "Could not save the track. Try again." };
   }
 
-  revalidatePath(`/game/${parsed.data.gameId}`);
+  revalidatePath(`/game/${parsed.data.game.slug}`);
   return { ok: true };
 }
 

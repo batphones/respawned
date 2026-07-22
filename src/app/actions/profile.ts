@@ -6,6 +6,17 @@ import { getSessionUser } from "@/lib/supabase/server";
 import { prisma } from "@/lib/prisma";
 import type { ActionResult } from "./reviews";
 
+const FavoriteGame = z.object({
+  slug: z.string().min(1),
+  title: z.string().min(1),
+  coverUrl: z.string().nullable().default(null),
+});
+const FavoriteCharacter = z.object({
+  name: z.string().min(1).max(80),
+  gameSlug: z.string().default(""),
+  gameTitle: z.string().default(""),
+});
+
 const ProfileInput = z.object({
   displayName: z.string().max(60).default(""),
   pronouns: z.string().max(40).default(""),
@@ -13,6 +24,8 @@ const ProfileInput = z.object({
   avatarUrl: z.string().max(500).default(""),
   bannerUrl: z.string().max(500).default(""),
   skin: z.string().default("default"),
+  favoriteGames: z.array(FavoriteGame).max(4).default([]),
+  favoriteCharacters: z.array(FavoriteCharacter).max(6).default([]),
 });
 
 export type ProfileInput = z.input<typeof ProfileInput>;
@@ -60,6 +73,8 @@ export async function updateProfile(input: ProfileInput): Promise<ActionResult> 
         avatarUrl: d.avatarUrl.trim() || null,
         bannerUrl: d.bannerUrl.trim() || null,
         skin: d.skin,
+        favoriteGames: d.favoriteGames,
+        favoriteCharacters: d.favoriteCharacters,
       },
       select: { username: true },
     });

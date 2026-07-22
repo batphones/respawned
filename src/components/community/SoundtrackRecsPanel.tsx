@@ -10,12 +10,21 @@ import {
 } from "@/app/actions/community";
 import type { SoundtrackRecView } from "@/lib/community";
 
+export interface SoundtrackGameRef {
+  slug: string;
+  title: string;
+  coverUrl: string | null;
+  year: number | null;
+  genres: string[];
+  platforms: string[];
+}
+
 export function SoundtrackRecsPanel({
-  gameId,
+  game,
   recs,
   isLoggedIn,
 }: {
-  gameId: string;
+  game: SoundtrackGameRef;
   recs: SoundtrackRecView[];
   isLoggedIn: boolean;
 }) {
@@ -42,7 +51,7 @@ export function SoundtrackRecsPanel({
     e.preventDefault();
     setError(null);
     startTransition(async () => {
-      const res = await submitSoundtrackRec({ gameId, trackTitle, artist, url, note });
+      const res = await submitSoundtrackRec({ game, trackTitle, artist, url, note });
       if (res.ok) {
         setTrackTitle("");
         setArtist("");
