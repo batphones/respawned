@@ -8,6 +8,11 @@ const nextConfig = {
       },
     ],
   },
+  // Keep Prisma external so its native query-engine binary is included in
+  // the serverless bundle on Vercel (otherwise runtime DB calls throw).
+  experimental: {
+    serverComponentsExternalPackages: ["@prisma/client", "prisma"],
+  },
 };
 
 export default nextConfig;
