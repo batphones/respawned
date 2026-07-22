@@ -8,9 +8,9 @@ windows, CRT grain) over Next.js 14.
 ## Stack
 
 - Next.js 14 (App Router) · TypeScript · Tailwind CSS
-- Prisma + Postgres (docker-compose for dev)
-- NextAuth (credentials + GitHub OAuth when keys are present)
-- IGDB (via Twitch OAuth) as the game-catalog source of truth
+- Supabase Auth (email/password now, GitHub OAuth via dashboard toggle)
+- Supabase-hosted Postgres, with Prisma for the non-auth tables
+- IGDB / RAWG as the game-catalog source of truth
 
 ## Getting started (mock mode — no DB or credentials needed)
 
@@ -27,13 +27,27 @@ All pages run from the bundled fixture catalog in `src/data/games.ts` and
 mock users/reviews in `src/data/mock.ts`. `/dev-components` previews the
 retro component library.
 
-## Going live with the database
+## Going live with Supabase
 
-```sh
-npm run db:up        # start Postgres via docker compose (needs Docker)
-npm run db:migrate   # create tables from prisma/schema.prisma
-npm run db:sync      # seed Game table (fixture mode without IGDB creds)
-```
+1. Create a project at https://supabase.com. From Project Settings copy the
+   URL + anon key (→ `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_ANON_KEY`),
+   the service-role key (`SUPABASE_SERVICE_ROLE_KEY`, server-only), and the
+   Postgres connection string (`DATABASE_URL`) into `.env.local` (see `.env.example`).
+2. Create the app tables, then wire auth + RLS:
+
+   ```sh
+   npm run db:migrate   # Prisma creates games/profiles/reviews/forum tables
+   npm run db:sync:rawg # seed the Game table (or db:sync for IGDB)
+   ```
+
+   Then apply the two SQL files in `supabase/migrations/` via the Supabase
+   SQL editor (or `supabase db push`):
+   - `0001_profiles_and_trigger.sql` — links `profiles.id` → `auth.users.id`
+     and auto-creates a profile row on signup.
+   - `0002_rls_policies.sql` — enables Row Level Security (public read;
+     write only your own rows via `auth.uid()`).
+
+Leave the Supabase vars empty to keep running in mock mode.
 
 ## Game catalog sources
 
@@ -64,10 +78,21 @@ access token, caches it until expiry, throttles to stay inside IGDB's
 
 ## Auth
 
-NextAuth is wired at `/api/auth/*` (`src/lib/auth.ts`): email/password via
-the Credentials provider (bcrypt against `User.passwordHash`), plus GitHub
-OAuth that activates automatically when `GITHUB_ID`/`GITHUB_SECRET` exist.
-Set `NEXTAUTH_SECRET` (`openssl rand -base64 32`). Requires the database.
+Supabase Auth owns accounts and hashed passwords (`auth.users`); we keep a
+1:1 `public.profiles` row per user for app fields (username, avatar, skin,
+bio). The `/login` page (`src/app/login/page.tsx`) is a retro Sign In / Sign
+Up RetroWindow using the browser client; GitHub OAuth is a dashboard toggle
+away (the button + `/auth/callback` route are already there).
+
+- `src/lib/supabase/{server,client,config}.ts` — cookie-bound server client,
+  browser client, and `supabaseConfigured()` (all null/no-op in mock mode).
+- `src/middleware.ts` — refreshes the session cookie every request (@supabase/ssr).
+- Server Actions (`src/app/actions/`) enforce `auth.uid()` **server-side**
+  before writing a review or forum post; RLS is the database-level backstop.
+  Logged-out visitors see a "Log in to write a review" panel, not the composer.
+
+Without Supabase keys the app runs logged-out everywhere (mock mode), same
+as the IGDB/RAWG fixture pattern.
 
 ## Layout of interesting bits
 
@@ -81,9 +106,11 @@ Set `NEXTAUTH_SECRET` (`openssl rand -base64 32`). Requires the database.
 | `scripts/sync-igdb.ts` | seed/sync the Game table (IGDB or fixture) |
 | `src/data/` | fixture catalog + mock users/reviews (mock mode) |
 
-## Roadmap (already scaffolded, not yet wired)
+## Roadmap
 
-- Persist reviews/favorites/follows through Prisma (models exist in
-  `prisma/schema.prisma`; forms currently run in mock mode)
-- RetroWindow sign-in page for NextAuth
-- Deploy target: Vercel + Neon/hosted Postgres (schema is compatible)
+- Wire favorites/follows/likes reads through Prisma (models + RLS exist;
+  reviews and forum posts already persist via Server Actions once Supabase
+  is configured)
+- Build the forum UI (models `ForumPost`/`ForumComment` and the gated
+  `createForumPost` action are ready)
+- Deploy target: Vercel + Supabase (schema and env are compatible)

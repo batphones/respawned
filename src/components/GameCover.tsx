@@ -15,7 +15,7 @@ export function GameCover({
   game: GameRecord;
   className?: string;
 }) {
-  const art = coverArtFor(game.id);
+  const art = game.coverUrl ?? coverArtFor(game.id);
 
   return (
     <div
@@ -51,7 +51,7 @@ export function GameCover({
         }}
       />
       <span className="relative px-2 pt-1.5 font-pixel text-[9px] uppercase tracking-wider text-vanilla/90">
-        {`${game.genres[0]} // ${game.year}`}
+        {`${game.genres[0] ?? "Game"} // ${game.year || "—"}`}
       </span>
       <span className="relative px-2 pb-2 font-display text-lg font-bold leading-tight text-vanilla [text-shadow:1px_1px_0_rgba(49,15,16,0.6)]">
         {game.title}

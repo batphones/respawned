@@ -7,6 +7,10 @@ import { GenreChip } from "@/components/retro/GenreChip";
 import { RatingDisplay } from "@/components/retro/RatingControl";
 import { ReviewCard } from "@/components/ReviewCard";
 import { GameCard } from "@/components/GameCard";
+import { SoundtrackRecsPanel } from "@/components/community/SoundtrackRecsPanel";
+import { getSoundtrackRecs } from "@/lib/community";
+import { getGameForDisplay } from "@/lib/gameDisplay";
+import { getSessionUser } from "@/lib/supabase/server";
 import { GAMES, getGame } from "@/data/games";
 import { reviewsForGame } from "@/data/mock";
 
@@ -15,11 +19,15 @@ export function generateMetadata({ params }: { params: { id: string } }): Metada
   return { title: game ? game.title : "Not found" };
 }
 
-export default function GamePage({ params }: { params: { id: string } }) {
-  const game = getGame(params.id);
+export default async function GamePage({ params }: { params: { id: string } }) {
+  const game = await getGameForDisplay(params.id);
   if (!game) notFound();
 
   const reviews = reviewsForGame(game.id);
+  const [soundtrackRecs, user] = await Promise.all([
+    getSoundtrackRecs(game.id),
+    getSessionUser(),
+  ]);
   const similar = GAMES.filter(
     (g) => g.id !== game.id && g.genres.some((x) => game.genres.includes(x)),
   )
@@ -91,6 +99,12 @@ export default function GamePage({ params }: { params: { id: string } }) {
           </div>
         )}
       </RetroWindow>
+
+      <SoundtrackRecsPanel
+        gameId={game.id}
+        recs={soundtrackRecs}
+        isLoggedIn={Boolean(user)}
+      />
 
       <RetroWindow title="Adjacent shards" code="MORE LIKE THIS //" as="section">
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">

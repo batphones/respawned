@@ -28,6 +28,19 @@ export interface GameRecord {
     to: string; // gradient end
     ink: string; // title color on the cover
   };
+  /** Real cover image URL — set for DB/RAWG-backed games not in the fixture */
+  coverUrl?: string | null;
+}
+
+/** Lightweight game hit from the RAWG search typeahead (or fixture fallback). */
+export interface GameSearchResult {
+  slug: string; // stable id used as the review/community gameId
+  rawgId: number | null;
+  title: string;
+  year: number | null;
+  coverUrl: string | null;
+  genres: string[];
+  platforms: string[];
 }
 
 export type CompletionStatus =

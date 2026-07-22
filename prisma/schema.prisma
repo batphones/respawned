@@ -7,72 +7,44 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-// ---------- Auth (NextAuth) ----------
+// ---------- Accounts ----------
+//
+// Auth is owned by Supabase. `auth.users` (managed by Supabase, not in
+// this schema) is the source of truth for accounts + hashed passwords.
+// `Profile` is our 1:1 app-side record: its `id` equals `auth.users.id`
+// (a uuid). Rows are auto-created by a Postgres trigger on auth.users
+// insert — see supabase/migrations/0001_profiles_and_trigger.sql. RLS is
+// enabled in supabase/migrations/0002_rls_policies.sql.
 
-model User {
-  id            String    @id @default(cuid())
-  name          String?
-  email         String?   @unique
-  emailVerified DateTime?
-  image         String?
-  passwordHash  String? // credentials sign-in; null for OAuth-only users
+model Profile {
+  id String @id @db.Uuid // == auth.users.id
 
-  username String  @unique
-  bio      String  @default("")
-  pronouns String?
-  skin     String  @default("default")
-  // Custom profile chrome — `image` (above) doubles as the avatar
+  username  String  @unique
+  bio       String  @default("")
+  pronouns  String?
+  skin      String  @default("default")
+  avatarUrl String? @map("avatar_url")
   bannerUrl String? @map("banner_url")
 
-  accounts      Account[]
-  sessions      Session[]
-  reviews       Review[]
-  favoriteLists FavoriteList[]
-  following     Follow[]       @relation("follower")
-  followers     Follow[]       @relation("followee")
-  likes         Like[]
-  comments      Comment[]
+  reviews            Review[]
+  favoriteLists      FavoriteList[]
+  following          Follow[]            @relation("follower")
+  followers          Follow[]            @relation("followee")
+  likes              Like[]
+  comments           Comment[]
+  forumPosts         ForumPost[]
+  forumComments      ForumComment[]
+  pollVotes          PollVote[]
+  soundtrackRecs     SoundtrackRec[]
+  soundtrackRecVotes SoundtrackRecVote[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  @@map("profiles")
 }
 
-model Account {
-  id                String  @id @default(cuid())
-  userId            String
-  type              String
-  provider          String
-  providerAccountId String
-  refresh_token     String?
-  access_token      String?
-  expires_at        Int?
-  token_type        String?
-  scope             String?
-  id_token          String?
-  session_state     String?
-
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@unique([provider, providerAccountId])
-}
-
-model Session {
-  id           String   @id @default(cuid())
-  sessionToken String   @unique
-  userId       String
-  expires      DateTime
-  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-}
-
-model VerificationToken {
-  identifier String
-  token      String   @unique
-  expires    DateTime
-
-  @@unique([identifier, token])
-}
-
-// ---------- Catalog (synced from IGDB) ----------
+// ---------- Catalog (synced from IGDB/RAWG) ----------
 
 model Game {
   id     String @id @default(cuid())
@@ -81,7 +53,7 @@ model Game {
   rawgId Int?   @unique @map("rawg_id")
   slug   String @unique
 
-  // Denormalized from IGDB for fast local queries/search
+  // Denormalized from the sync source for fast local queries/search
   title       String
   coverUrl    String?   @map("cover_url")
   genres      String[]
@@ -94,30 +66,34 @@ model Game {
   extRating      Float? @map("ext_rating")
   extRatingCount Int?   @map("ext_rating_count")
 
-  reviews       Review[]
-  favoriteItems FavoriteItem[]
+  reviews        Review[]
+  favoriteItems  FavoriteItem[]
+  polls          Poll[]
+  soundtrackRecs SoundtrackRec[]
+  gamesOfWeek    GameOfTheWeek[]
 
   syncedAt  DateTime @default(now())
   createdAt DateTime @default(now())
 
   @@index([title])
+  @@map("games")
 }
 
-// ---------- Social ----------
+// ---------- Reviews & social ----------
 
 model Review {
-  id       String  @id @default(cuid())
-  userId   String
-  gameId   String
+  id       String   @id @default(cuid())
+  userId   String   @map("user_id") @db.Uuid
+  gameId   String   @map("game_id")
   rating   Float // 0.5–5.0 in half steps
-  text     String  @default("")
+  text     String   @default("")
   tags     String[]
-  platform String  @default("")
-  status   String  @default("completed") // playing|completed|abandoned|shelved|replayed
-  spoiler  Boolean @default(false)
-  playedOn DateTime @default(now())
+  platform String   @default("")
+  status   String   @default("completed") // playing|completed|abandoned|shelved|replayed
+  spoiler  Boolean  @default(false)
+  playedOn DateTime @default(now()) @map("played_on")
 
-  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user     Profile   @relation(fields: [userId], references: [id], onDelete: Cascade)
   game     Game      @relation(fields: [gameId], references: [id], onDelete: Cascade)
   likes    Like[]
   comments Comment[]
@@ -127,25 +103,27 @@ model Review {
 
   @@index([gameId])
   @@index([userId])
+  @@map("reviews")
 }
 
 model FavoriteList {
   id     String @id @default(cuid())
-  userId String
+  userId String @map("user_id") @db.Uuid
   name   String @default("Top 4")
 
-  user  User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user  Profile        @relation(fields: [userId], references: [id], onDelete: Cascade)
   items FavoriteItem[]
 
   createdAt DateTime @default(now())
 
   @@unique([userId, name])
+  @@map("favorite_lists")
 }
 
 model FavoriteItem {
   id     String @id @default(cuid())
-  listId String
-  gameId String
+  listId String @map("list_id")
+  gameId String @map("game_id")
   rank   Int
 
   list FavoriteList @relation(fields: [listId], references: [id], onDelete: Cascade)
@@ -153,42 +131,171 @@ model FavoriteItem {
 
   @@unique([listId, rank])
   @@unique([listId, gameId])
+  @@map("favorite_items")
 }
 
 model Follow {
-  followerId String
-  followeeId String
+  followerId String @map("follower_id") @db.Uuid
+  followeeId String @map("followee_id") @db.Uuid
 
-  follower User @relation("follower", fields: [followerId], references: [id], onDelete: Cascade)
-  followee User @relation("followee", fields: [followeeId], references: [id], onDelete: Cascade)
+  follower Profile @relation("follower", fields: [followerId], references: [id], onDelete: Cascade)
+  followee Profile @relation("followee", fields: [followeeId], references: [id], onDelete: Cascade)
 
   createdAt DateTime @default(now())
 
   @@id([followerId, followeeId])
+  @@map("follows")
 }
 
 model Like {
-  userId   String
-  reviewId String
+  userId   String @map("user_id") @db.Uuid
+  reviewId String @map("review_id")
 
-  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
-  review Review @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  user   Profile @relation(fields: [userId], references: [id], onDelete: Cascade)
+  review Review  @relation(fields: [reviewId], references: [id], onDelete: Cascade)
 
   createdAt DateTime @default(now())
 
   @@id([userId, reviewId])
+  @@map("likes")
 }
 
 model Comment {
   id       String @id @default(cuid())
-  userId   String
-  reviewId String
+  userId   String @map("user_id") @db.Uuid
+  reviewId String @map("review_id")
   text     String
 
-  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
-  review Review @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  user   Profile @relation(fields: [userId], references: [id], onDelete: Cascade)
+  review Review  @relation(fields: [reviewId], references: [id], onDelete: Cascade)
 
   createdAt DateTime @default(now())
 
   @@index([reviewId])
+  @@map("comments")
+}
+
+// ---------- Forum ----------
+
+model ForumPost {
+  id     String   @id @default(cuid())
+  userId String   @map("user_id") @db.Uuid
+  title  String
+  body   String   @default("")
+  tags   String[]
+
+  user     Profile        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  comments ForumComment[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@map("forum_posts")
+}
+
+model ForumComment {
+  id     String @id @default(cuid())
+  userId String @map("user_id") @db.Uuid
+  postId String @map("post_id")
+  body   String
+
+  user Profile   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  post ForumPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@index([postId])
+  @@map("forum_comments")
+}
+
+// ---------- Community engagement ----------
+
+model Poll {
+  id        String   @id @default(cuid())
+  question  String
+  gameId    String?  @map("game_id") // null = site-wide poll
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  game    Game?        @relation(fields: [gameId], references: [id], onDelete: SetNull)
+  options PollOption[]
+  votes   PollVote[]
+
+  @@index([active])
+  @@map("polls")
+}
+
+model PollOption {
+  id       String  @id @default(cuid())
+  pollId   String  @map("poll_id")
+  label    String
+  imageUrl String? @map("image_url") // character portrait, optional
+
+  poll  Poll       @relation(fields: [pollId], references: [id], onDelete: Cascade)
+  votes PollVote[]
+
+  @@index([pollId])
+  @@map("poll_options")
+}
+
+model PollVote {
+  id        String   @id @default(cuid())
+  pollId    String   @map("poll_id")
+  optionId  String   @map("option_id")
+  userId    String   @map("user_id") @db.Uuid
+  createdAt DateTime @default(now())
+
+  poll   Poll       @relation(fields: [pollId], references: [id], onDelete: Cascade)
+  option PollOption @relation(fields: [optionId], references: [id], onDelete: Cascade)
+  user   Profile    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([pollId, userId]) // one vote per poll per user
+  @@index([optionId])
+  @@map("poll_votes")
+}
+
+model GameOfTheWeek {
+  id        String   @id @default(cuid())
+  gameId    String   @map("game_id")
+  weekStart DateTime @map("week_start")
+  weekEnd   DateTime @map("week_end")
+  blurb     String   @default("")
+  active    Boolean  @default(true)
+
+  game Game @relation(fields: [gameId], references: [id], onDelete: Cascade)
+
+  @@index([active, weekStart])
+  @@map("games_of_week")
+}
+
+model SoundtrackRec {
+  id         String   @id @default(cuid())
+  gameId     String   @map("game_id")
+  userId     String   @map("user_id") @db.Uuid
+  trackTitle String   @map("track_title")
+  artist     String   @default("")
+  url        String
+  note       String?
+  createdAt  DateTime @default(now())
+
+  game  Game                @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  user  Profile             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  votes SoundtrackRecVote[]
+
+  @@index([gameId])
+  @@map("soundtrack_recs")
+}
+
+model SoundtrackRecVote {
+  id        String   @id @default(cuid())
+  recId     String   @map("rec_id")
+  userId    String   @map("user_id") @db.Uuid
+  createdAt DateTime @default(now())
+
+  rec  SoundtrackRec @relation(fields: [recId], references: [id], onDelete: Cascade)
+  user Profile       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([recId, userId]) // one upvote per track per user
+  @@map("soundtrack_rec_votes")
 }
