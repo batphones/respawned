@@ -117,7 +117,13 @@ export async function getProfileView(
       soundtracks,
       screenshots,
     };
-  } catch {
+  } catch (e) {
+    console.error(
+      "[respawned] getProfileView failed — DATABASE_URL set:",
+      Boolean(process.env.DATABASE_URL),
+      "|",
+      e instanceof Error ? e.message : String(e),
+    );
     return null;
   }
 }
@@ -150,7 +156,13 @@ export async function getMyProfile(userId: string): Promise<MyProfile | null> {
       favoriteGames: asFavGames(p.favoriteGames),
       favoriteCharacters: asFavChars(p.favoriteCharacters),
     };
-  } catch {
+  } catch (e) {
+    console.error(
+      "[respawned] getMyProfile failed — DATABASE_URL set:",
+      Boolean(process.env.DATABASE_URL),
+      "|",
+      e instanceof Error ? e.message : String(e),
+    );
     return null;
   }
 }

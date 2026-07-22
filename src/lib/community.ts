@@ -55,8 +55,8 @@ export async function getDbReviewsForGame(
       include: reviewInclude,
     });
     return rows.map(shapeReview);
-  } catch {
-    noteDbError();
+  } catch (e) {
+    noteDbError(e);
     return [];
   }
 }
@@ -73,8 +73,8 @@ export async function getDbReviewsForUser(
       include: reviewInclude,
     });
     return rows.map(shapeReview);
-  } catch {
-    noteDbError();
+  } catch (e) {
+    noteDbError(e);
     return [];
   }
 }
@@ -107,8 +107,8 @@ export async function getFeaturedScreenshots(
       caption: r.caption,
       username: r.user?.username ?? null,
     }));
-  } catch {
-    noteDbError();
+  } catch (e) {
+    noteDbError(e);
     return [];
   }
 }
@@ -117,7 +117,20 @@ export async function getFeaturedScreenshots(
 // wrong DATABASE_URL), stop retrying so every page stays fast. Reset on
 // server restart.
 let dbDown = false;
-function noteDbError() {
+function noteDbError(e?: unknown) {
+  if (!dbDown) {
+    // Surface the real reason once (shows up in Vercel runtime logs).
+    const url = process.env.DATABASE_URL ?? "";
+    console.error(
+      "[respawned] DB unreachable —",
+      "DATABASE_URL set:",
+      Boolean(url),
+      "| len:",
+      url.length,
+      "|",
+      e instanceof Error ? e.message : String(e),
+    );
+  }
   dbDown = true;
 }
 
@@ -195,8 +208,8 @@ export async function getActiveSitePoll(): Promise<PollView | null> {
     });
     if (!poll) return null;
     return shapePoll(poll, user?.id ?? null);
-  } catch {
-    noteDbError();
+  } catch (e) {
+    noteDbError(e);
     return null;
   }
 }
@@ -223,8 +236,8 @@ export async function getGameOfTheWeek(): Promise<GameOfTheWeekView | null> {
       weekStart: row.weekStart.toISOString().slice(0, 10),
       weekEnd: row.weekEnd.toISOString().slice(0, 10),
     };
-  } catch {
-    noteDbError();
+  } catch (e) {
+    noteDbError(e);
     return null;
   }
 }
@@ -267,8 +280,8 @@ export async function getSoundtrackRecs(
         userHasUpvoted: Array.isArray(r.votes) ? r.votes.length > 0 : false,
       }))
       .sort((a, b) => b.upvotes - a.upvotes);
-  } catch {
-    noteDbError();
+  } catch (e) {
+    noteDbError(e);
     return [];
   }
 }
@@ -306,8 +319,8 @@ export async function getSoundtrackRecsByUser(
       url: r.url,
       upvotes: r._count.votes,
     }));
-  } catch {
-    noteDbError();
+  } catch (e) {
+    noteDbError(e);
     return [];
   }
 }
@@ -331,8 +344,8 @@ export async function getScreenshotsByUser(
       caption: r.caption,
       username: r.user?.username ?? null,
     }));
-  } catch {
-    noteDbError();
+  } catch (e) {
+    noteDbError(e);
     return [];
   }
 }
