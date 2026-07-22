@@ -1,7 +1,14 @@
 import "server-only";
 import { prisma } from "@/lib/prisma";
 import { getUser, reviewsByUser } from "@/data/mock";
-import { getDbReviewsForUser, type DbReviewView } from "@/lib/community";
+import {
+  getDbReviewsForUser,
+  getSoundtrackRecsByUser,
+  getScreenshotsByUser,
+  type DbReviewView,
+  type UserSoundtrackView,
+  type FeaturedScreenshotView,
+} from "@/lib/community";
 
 export interface ProfileView {
   source: "mock" | "db";
@@ -17,6 +24,8 @@ export interface ProfileView {
   followers: number;
   following: number;
   reviews: DbReviewView[]; // shaped diary entries (gameTitle carried)
+  soundtracks: UserSoundtrackView[];
+  screenshots: FeaturedScreenshotView[];
 }
 
 /**
@@ -47,6 +56,8 @@ export async function getProfileView(
         ...r,
         gameTitle: "", // fixture reviews resolve the title via getGame in the card
       })),
+      soundtracks: [],
+      screenshots: [],
     };
   }
 
@@ -54,11 +65,14 @@ export async function getProfileView(
   try {
     const p = await prisma.profile.findUnique({ where: { username } });
     if (!p) return null;
-    const [reviews, followers, following] = await Promise.all([
-      getDbReviewsForUser(p.id),
-      prisma.follow.count({ where: { followeeId: p.id } }),
-      prisma.follow.count({ where: { followerId: p.id } }),
-    ]);
+    const [reviews, soundtracks, screenshots, followers, following] =
+      await Promise.all([
+        getDbReviewsForUser(p.id),
+        getSoundtrackRecsByUser(p.id),
+        getScreenshotsByUser(p.id),
+        prisma.follow.count({ where: { followeeId: p.id } }),
+        prisma.follow.count({ where: { followerId: p.id } }),
+      ]);
     return {
       source: "db",
       username: p.username,
@@ -73,6 +87,8 @@ export async function getProfileView(
       followers,
       following,
       reviews,
+      soundtracks,
+      screenshots,
     };
   } catch {
     return null;

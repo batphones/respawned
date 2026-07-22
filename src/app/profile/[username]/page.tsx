@@ -3,10 +3,10 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { RetroWindow } from "@/components/retro/RetroWindow";
 import { GameCard } from "@/components/GameCard";
+import { GameCover } from "@/components/GameCover";
 import { ReviewCard } from "@/components/ReviewCard";
 import { RatingDisplay } from "@/components/retro/RatingControl";
 import { getGame } from "@/data/games";
-import { recommendFor } from "@/lib/recommend";
 import { getProfileView } from "@/lib/profile";
 import { SKINS } from "@/lib/types";
 
@@ -43,15 +43,26 @@ export default async function ProfilePage({
     .slice(0, 5);
   const maxGenre = topGenres[0]?.[1] ?? 1;
   const skin = SKINS.find((s) => s.id === user.skin);
-  const recs = user.source === "mock" ? recommendFor(user.username, 4) : [];
 
-  const topFourGames = user.topFour
-    .map((id) => getGame(id))
-    .filter((g): g is NonNullable<typeof g> => Boolean(g));
+  const topFourGames = user.topFour.map((id) => getGame(id));
+  const favGame = topFourGames[0];
+  const otherFaves = [topFourGames[1], topFourGames[2], topFourGames[3]];
+
+  const gameSlot = (g: (typeof topFourGames)[number], n: number) =>
+    g ? (
+      <GameCard game={g} />
+    ) : (
+      <div className="flex aspect-[3/4] flex-col items-center justify-center border-2 border-dashed border-darkgreen/60 bg-vanilla-soft/40 p-2 text-center">
+        <span className="font-pixel text-[8px] uppercase text-darkgreen">
+          fav {n}
+        </span>
+        <span className="mt-1 font-mono text-[9px] text-darkgreen-soft">empty</span>
+      </div>
+    );
 
   return (
     <div data-skin={user.skin} className="min-h-full">
-      {/* Banner: custom image when set, else the skin bar color */}
+      {/* "user etc" — the profile header banner */}
       <div
         className="border-b-2 border-bean bg-skin-bar bg-cover bg-center"
         style={
@@ -93,120 +104,202 @@ export default async function ProfilePage({
         </div>
       </div>
 
-      <div className="mx-auto grid max-w-6xl gap-6 px-4 py-8 lg:grid-cols-[2fr_1fr]">
-        <div className="space-y-6">
-          {topFourGames.length > 0 && (
-            <RetroWindow title="Top 4" code="SHELF //" skinned as="section">
-              <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-                {topFourGames.map((g, i) => (
-                  <div key={g.id} className="relative">
-                    <span className="absolute -left-1.5 -top-1.5 z-10 flex h-6 w-6 items-center justify-center border-2 border-bean bg-bloodred font-pixel text-[10px] text-vanilla shadow-window">
-                      {i + 1}
-                    </span>
-                    <GameCard game={g} />
-                  </div>
-                ))}
-              </div>
-            </RetroWindow>
-          )}
-
-          <RetroWindow
-            title="Diary"
-            code={`${reviews.length} ENTRIES //`}
-            skinned
-            as="section"
-          >
-            {reviews.length === 0 ? (
-              <p className="font-mono text-sm text-darkgreen">
-                No logs yet.{" "}
-                <Link href="/review/new" className="text-bloodred underline">
-                  Log your first game →
+      {/* dashboard grid */}
+      <div className="mx-auto max-w-6xl px-4 py-8">
+        <div className="grid grid-cols-2 gap-4 lg:grid-cols-[1.7fr_1fr_1fr_1fr_1.5fr]">
+          {/* fav game — tall, top-left, spans two rows */}
+          <div className="col-span-2 lg:col-span-1 lg:col-start-1 lg:row-start-1 lg:row-span-2">
+            <RetroWindow title="Fav game" code="#1 //" skinned className="h-full">
+              {favGame ? (
+                <Link href={`/game/${favGame.id}`} className="block">
+                  <GameCover game={favGame} />
+                  <span className="mt-2 block font-display text-lg font-bold text-bean">
+                    {favGame.title}
+                  </span>
                 </Link>
-              </p>
-            ) : (
-              <div className="space-y-4">
-                {reviews.map((r) => (
-                  <ReviewCard
-                    key={r.id}
-                    review={r}
-                    gameOverride={
-                      r.gameTitle ? { id: r.gameId, title: r.gameTitle } : undefined
-                    }
-                  />
-                ))}
-              </div>
-            )}
-          </RetroWindow>
-        </div>
-
-        <div className="space-y-6">
-          <RetroWindow title="README.txt" code="BIO //" skinned as="aside">
-            <p className="font-body text-sm leading-relaxed text-bean">
-              {user.bio || "No bio yet."}
-            </p>
-            <div className="mt-3 flex gap-4 border-t border-darkgreen/40 pt-3 font-mono text-xs text-darkgreen">
-              <span>{user.followers} followers</span>
-              <span>{user.following} following</span>
-            </div>
-          </RetroWindow>
-
-          <RetroWindow title="Stats panel" code="SYS //" skinned as="aside">
-            <dl className="space-y-3">
-              <div className="flex items-baseline justify-between">
-                <dt className="font-body text-sm text-bean">Games logged</dt>
-                <dd className="font-mono text-lg font-bold text-bloodred">
-                  {reviews.length}
-                </dd>
-              </div>
-              <div className="flex items-center justify-between">
-                <dt className="font-body text-sm text-bean">Average rating</dt>
-                <dd>
-                  <RatingDisplay value={Math.round(avg * 2) / 2} size="sm" />
-                </dd>
-              </div>
-              {topGenres.length > 0 && (
-                <div>
-                  <dt className="mb-2 font-body text-sm text-bean">
-                    Genre breakdown
-                  </dt>
-                  <dd className="space-y-1.5">
-                    {topGenres.map(([genre, count]) => (
-                      <div key={genre} className="flex items-center gap-2">
-                        <span className="w-20 shrink-0 font-mono text-[11px] uppercase text-darkgreen">
-                          {genre}
-                        </span>
-                        <span className="h-3 flex-1 border border-bean bg-vanilla shadow-pressed">
-                          <span
-                            className="block h-full bg-bloodred"
-                            style={{ width: `${(count / maxGenre) * 100}%` }}
-                          />
-                        </span>
-                        <span className="w-4 text-right font-mono text-[11px] text-darkgreen">
-                          {count}
-                        </span>
-                      </div>
-                    ))}
-                  </dd>
+              ) : (
+                <div className="flex aspect-[3/4] flex-col items-center justify-center border-2 border-dashed border-darkgreen/60 bg-vanilla-soft/40 text-center">
+                  <span className="font-pixel text-[9px] uppercase text-darkgreen">
+                    no favorite yet
+                  </span>
                 </div>
               )}
-            </dl>
-          </RetroWindow>
-
-          {recs.length > 0 && (
-            <RetroWindow title="Recommended next" code="REC //" skinned as="aside">
-              <div className="grid grid-cols-2 gap-3">
-                {recs.map((g) => (
-                  <GameCard key={g.id} game={g} />
-                ))}
-              </div>
-              <p className="mt-3 font-mono text-[11px] text-darkgreen">
-                scored from this diary&apos;s genres &amp; moods ·{" "}
-                <Link href="/discover" className="text-bloodred underline">
-                  see more
-                </Link>
-              </p>
             </RetroWindow>
-          )}
+          </div>
+
+          {/* game 1 / 2 / 3 */}
+          <div className="lg:col-start-2 lg:row-start-1">{gameSlot(otherFaves[0], 2)}</div>
+          <div className="lg:col-start-3 lg:row-start-1">{gameSlot(otherFaves[1], 3)}</div>
+          <div className="lg:col-start-4 lg:row-start-1">{gameSlot(otherFaves[2], 4)}</div>
+
+          {/* bio */}
+          <div className="col-span-2 lg:col-span-1 lg:col-start-5 lg:row-start-1">
+            <RetroWindow title="README.txt" code="BIO //" skinned className="h-full">
+              <p className="font-body text-sm leading-relaxed text-bean">
+                {user.bio || "No bio yet."}
+              </p>
+              <div className="mt-3 flex gap-4 border-t border-darkgreen/40 pt-3 font-mono text-xs text-darkgreen">
+                <span>{user.followers} followers</span>
+                <span>{user.following} following</span>
+              </div>
+            </RetroWindow>
+          </div>
+
+          {/* fav character, soundtrack, etc */}
+          <div className="col-span-2 lg:col-span-3 lg:col-start-2 lg:row-start-2">
+            <RetroWindow title="Favorites" code="PICKS //" skinned className="h-full">
+              {user.soundtracks.length === 0 ? (
+                <p className="font-mono text-sm text-darkgreen">
+                  No soundtrack picks yet. Add one from any game&apos;s page.
+                </p>
+              ) : (
+                <ul className="space-y-2">
+                  {user.soundtracks.map((s) => (
+                    <li
+                      key={s.id}
+                      className="flex items-center gap-3 border-2 border-bean bg-vanilla px-3 py-2 shadow-pressed"
+                    >
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center border-2 border-bean bg-vanilla-soft font-mono text-xs text-bean shadow-bevel">
+                        ▲ {s.upvotes}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <a
+                          href={s.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="block truncate font-body text-sm font-semibold text-bloodred hover:underline"
+                        >
+                          {s.trackTitle}
+                        </a>
+                        <span className="block truncate font-mono text-[11px] text-darkgreen">
+                          {s.artist ? `${s.artist} · ` : ""}
+                          <Link href={`/game/${s.gameId}`} className="hover:underline">
+                            {s.gameTitle}
+                          </Link>
+                        </span>
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </RetroWindow>
+          </div>
+
+          {/* stats */}
+          <div className="col-span-2 lg:col-span-1 lg:col-start-5 lg:row-start-2">
+            <RetroWindow title="Stats" code="SYS //" skinned className="h-full">
+              <dl className="space-y-3">
+                <div className="flex items-baseline justify-between">
+                  <dt className="font-body text-sm text-bean">Games logged</dt>
+                  <dd className="font-mono text-lg font-bold text-bloodred">
+                    {reviews.length}
+                  </dd>
+                </div>
+                <div className="flex items-center justify-between">
+                  <dt className="font-body text-sm text-bean">Average rating</dt>
+                  <dd>
+                    <RatingDisplay value={Math.round(avg * 2) / 2} size="sm" />
+                  </dd>
+                </div>
+                {topGenres.length > 0 && (
+                  <div>
+                    <dt className="mb-2 font-body text-sm text-bean">
+                      Genre breakdown
+                    </dt>
+                    <dd className="space-y-1.5">
+                      {topGenres.map(([genre, count]) => (
+                        <div key={genre} className="flex items-center gap-2">
+                          <span className="w-16 shrink-0 font-mono text-[10px] uppercase text-darkgreen">
+                            {genre}
+                          </span>
+                          <span className="h-3 flex-1 border border-bean bg-vanilla shadow-pressed">
+                            <span
+                              className="block h-full bg-bloodred"
+                              style={{ width: `${(count / maxGenre) * 100}%` }}
+                            />
+                          </span>
+                          <span className="w-4 text-right font-mono text-[10px] text-darkgreen">
+                            {count}
+                          </span>
+                        </div>
+                      ))}
+                    </dd>
+                  </div>
+                )}
+              </dl>
+            </RetroWindow>
+          </div>
+
+          {/* diary entries — wide, bottom-left */}
+          <div className="col-span-2 lg:col-span-4 lg:col-start-1 lg:row-start-3">
+            <RetroWindow
+              title="Diary entries"
+              code={`${reviews.length} ENTRIES //`}
+              skinned
+              className="h-full"
+            >
+              {reviews.length === 0 ? (
+                <p className="font-mono text-sm text-darkgreen">
+                  No logs yet.{" "}
+                  <Link href="/review/new" className="text-bloodred underline">
+                    Log your first game →
+                  </Link>
+                </p>
+              ) : (
+                <div className="space-y-4">
+                  {reviews.map((r) => (
+                    <ReviewCard
+                      key={r.id}
+                      review={r}
+                      gameOverride={
+                        r.gameTitle ? { id: r.gameId, title: r.gameTitle } : undefined
+                      }
+                    />
+                  ))}
+                </div>
+              )}
+            </RetroWindow>
+          </div>
+
+          {/* pic uploads — bottom-right */}
+          <div className="col-span-2 lg:col-span-1 lg:col-start-5 lg:row-start-3">
+            <RetroWindow
+              title="Pic uploads"
+              code={`${user.screenshots.length} //`}
+              skinned
+              className="h-full"
+            >
+              {user.screenshots.length === 0 ? (
+                <p className="font-mono text-sm text-darkgreen">
+                  No uploads yet.{" "}
+                  <Link href="/" className="text-bloodred underline">
+                    Feature a screenshot →
+                  </Link>
+                </p>
+              ) : (
+                <div className="grid grid-cols-2 gap-2">
+                  {user.screenshots.map((s) => (
+                    <Link
+                      key={s.id}
+                      href={`/game/${s.gameId}`}
+                      title={`${s.gameTitle}${s.caption ? ` — ${s.caption}` : ""}`}
+                      className="group relative block aspect-video overflow-hidden border-2 border-bean shadow-window"
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={s.imageUrl}
+                        alt={s.gameTitle}
+                        className="h-full w-full object-cover transition-transform group-hover:scale-105"
+                      />
+                      <span className="absolute inset-x-0 bottom-0 truncate bg-bean/80 px-1.5 py-0.5 font-mono text-[9px] text-vanilla">
+                        {s.gameTitle}
+                      </span>
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </RetroWindow>
+          </div>
         </div>
       </div>
     </div>

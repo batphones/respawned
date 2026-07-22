@@ -272,3 +272,67 @@ export async function getSoundtrackRecs(
     return [];
   }
 }
+
+export interface UserSoundtrackView {
+  id: string;
+  gameId: string;
+  gameTitle: string;
+  trackTitle: string;
+  artist: string;
+  url: string;
+  upvotes: number;
+}
+
+/** Soundtrack recs a user has submitted (for their profile). */
+export async function getSoundtrackRecsByUser(
+  userId: string,
+): Promise<UserSoundtrackView[]> {
+  if (dbDown) return [];
+  try {
+    const rows = await prisma.soundtrackRec.findMany({
+      where: { userId },
+      orderBy: { createdAt: "desc" },
+      include: {
+        game: { select: { title: true } },
+        _count: { select: { votes: true } },
+      },
+    });
+    return rows.map((r) => ({
+      id: r.id,
+      gameId: r.gameId,
+      gameTitle: r.game?.title ?? r.gameId,
+      trackTitle: r.trackTitle,
+      artist: r.artist,
+      url: r.url,
+      upvotes: r._count.votes,
+    }));
+  } catch {
+    noteDbError();
+    return [];
+  }
+}
+
+/** Screenshots a user has featured (for their profile "pic uploads"). */
+export async function getScreenshotsByUser(
+  userId: string,
+): Promise<FeaturedScreenshotView[]> {
+  if (dbDown) return [];
+  try {
+    const rows = await prisma.featuredScreenshot.findMany({
+      where: { userId },
+      orderBy: { createdAt: "desc" },
+      include: { user: { select: { username: true } } },
+    });
+    return rows.map((r) => ({
+      id: r.id,
+      gameId: r.gameId,
+      gameTitle: r.gameTitle,
+      imageUrl: r.imageUrl,
+      caption: r.caption,
+      username: r.user?.username ?? null,
+    }));
+  } catch {
+    noteDbError();
+    return [];
+  }
+}
