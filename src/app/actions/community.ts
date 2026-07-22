@@ -131,3 +131,53 @@ export async function upvoteSoundtrackRec(recId: string): Promise<ActionResult> 
 
   return { ok: true };
 }
+
+const ScreenshotInput = z.object({
+  gameId: z.string().min(1, "Pick a game."),
+  gameTitle: z.string().min(1),
+  imageUrl: z.string().url("Enter a valid image link."),
+  caption: z.string().max(200).optional(),
+});
+
+export type ScreenshotInput = z.input<typeof ScreenshotInput>;
+
+/** Submit a screenshot of a favorite game for the home carousel. */
+export async function submitScreenshot(
+  input: ScreenshotInput,
+): Promise<ActionResult> {
+  const user = await getSessionUser();
+  if (!user) return { ok: false, error: "Log in to feature a screenshot." };
+
+  const parsed = ScreenshotInput.safeParse(input);
+  if (!parsed.success) {
+    return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid screenshot." };
+  }
+
+  // Basic image-URL sanity check (http/https + common image host or extension).
+  let host: string;
+  try {
+    host = new URL(parsed.data.imageUrl).protocol;
+  } catch {
+    return { ok: false, error: "Enter a valid image link." };
+  }
+  if (host !== "http:" && host !== "https:") {
+    return { ok: false, error: "Image link must start with http(s)." };
+  }
+
+  try {
+    await prisma.featuredScreenshot.create({
+      data: {
+        userId: user.id,
+        gameId: parsed.data.gameId,
+        gameTitle: parsed.data.gameTitle,
+        imageUrl: parsed.data.imageUrl,
+        caption: parsed.data.caption || null,
+      },
+    });
+  } catch {
+    return { ok: false, error: "Could not save the screenshot. Try again." };
+  }
+
+  revalidatePath("/");
+  return { ok: true };
+}

@@ -18,12 +18,17 @@ const STATUS_LABEL: Record<ReviewRecord["status"], string> = {
 export function ReviewCard({
   review,
   showGame = true,
+  gameOverride,
 }: {
   review: ReviewRecord;
   showGame?: boolean;
+  /** For DB reviews of non-fixture games, supply the title directly. */
+  gameOverride?: { id: string; title: string };
 }) {
   const [revealed, setRevealed] = useState(false);
-  const game = getGame(review.gameId);
+  const fixtureGame = getGame(review.gameId);
+  const game =
+    fixtureGame ?? (gameOverride?.title ? gameOverride : undefined);
   const hidden = review.spoiler && !revealed;
 
   return (

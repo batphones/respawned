@@ -2,37 +2,109 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { RetroWindow } from "@/components/retro/RetroWindow";
 import { GameCard } from "@/components/GameCard";
+import { searchGames, rawgConfigured } from "@/lib/rawg";
 import { GAMES } from "@/data/games";
+import { coverArtFor } from "@/lib/covers";
 import { USERS, REVIEWS } from "@/data/mock";
+import { prisma } from "@/lib/prisma";
+import type { GameRecord, Genre } from "@/lib/types";
 
 export const metadata: Metadata = { title: "Search" };
 
-export default function SearchPage({
+function toRecord(r: {
+  slug: string;
+  title: string;
+  year: number | null;
+  coverUrl: string | null;
+  genres: string[];
+  platforms: string[];
+}): GameRecord {
+  return {
+    id: r.slug,
+    igdbId: 0,
+    title: r.title,
+    year: r.year ?? 0,
+    developer: "",
+    genres: r.genres as Genre[],
+    platforms: r.platforms,
+    summary: "",
+    moods: [],
+    aggregateRating: 0,
+    ratingCount: 0,
+    cover: { from: "#310f10", to: "#74070d", ink: "#f3e3b2" },
+    coverUrl: r.coverUrl,
+  };
+}
+
+async function findGames(q: string): Promise<GameRecord[]> {
+  // Full RAWG catalog first
+  if (rawgConfigured()) {
+    try {
+      const hits = await searchGames(q, 18);
+      if (hits.length > 0) {
+        return hits.map((g) =>
+          toRecord({
+            slug: g.slug,
+            title: g.name,
+            year: g.released ? Number(g.released.slice(0, 4)) : null,
+            coverUrl: g.background_image,
+            genres: g.genres?.map((x) => x.name) ?? [],
+            platforms: g.platforms?.map((p) => p.platform.name) ?? [],
+          }),
+        );
+      }
+    } catch {
+      /* fall through to fixture */
+    }
+  }
+  const ql = q.toLowerCase();
+  return GAMES.filter(
+    (g) =>
+      g.title.toLowerCase().includes(ql) ||
+      g.developer.toLowerCase().includes(ql) ||
+      g.genres.some((x) => x.toLowerCase().includes(ql)),
+  ).map((g) => ({ ...g, coverUrl: coverArtFor(g.id) }));
+}
+
+async function findUsers(q: string) {
+  const ql = q.toLowerCase();
+  const mock = USERS.filter(
+    (u) =>
+      u.username.toLowerCase().includes(ql) ||
+      u.displayName.toLowerCase().includes(ql),
+  ).map((u) => ({ username: u.username, displayName: u.displayName }));
+
+  let db: { username: string; displayName: string }[] = [];
+  try {
+    const rows = await prisma.profile.findMany({
+      where: { username: { contains: q, mode: "insensitive" } },
+      take: 10,
+      select: { username: true },
+    });
+    db = rows.map((r) => ({ username: r.username, displayName: r.username }));
+  } catch {
+    /* DB unreachable */
+  }
+  // de-dupe by username
+  const seen = new Set<string>();
+  return [...mock, ...db].filter((u) =>
+    seen.has(u.username) ? false : (seen.add(u.username), true),
+  );
+}
+
+export default async function SearchPage({
   searchParams,
 }: {
   searchParams: { q?: string };
 }) {
-  const q = (searchParams.q ?? "").trim().toLowerCase();
+  const q = (searchParams.q ?? "").trim();
 
-  const games = q
-    ? GAMES.filter(
-        (g) =>
-          g.title.toLowerCase().includes(q) ||
-          g.developer.toLowerCase().includes(q) ||
-          g.genres.some((x) => x.toLowerCase().includes(q)) ||
-          g.moods.some((x) => x.toLowerCase().includes(q)),
-      )
-    : [];
-  const users = q
-    ? USERS.filter(
-        (u) =>
-          u.username.toLowerCase().includes(q) ||
-          u.displayName.toLowerCase().includes(q),
-      )
-    : [];
+  const [games, users] = q
+    ? await Promise.all([findGames(q), findUsers(q)])
+    : [[], []];
   const tags = q
     ? [...new Set(REVIEWS.flatMap((r) => r.tags))].filter((t) =>
-        t.toLowerCase().includes(q),
+        t.toLowerCase().includes(q.toLowerCase()),
       )
     : [];
 
@@ -55,19 +127,21 @@ export default function SearchPage({
             Search
           </button>
         </form>
+        <p className="mt-2 font-mono text-[11px] text-darkgreen-soft">
+          Searches the full RAWG catalog — millions of games.
+        </p>
       </RetroWindow>
 
       {q === "" ? (
         <p className="font-mono text-sm text-darkgreen">
-          Type a query — try a title, a developer, a genre, or a mood like
-          “cozy”.
+          Type a query — a title, a series, anything RAWG knows about.
         </p>
       ) : (
         <>
           <RetroWindow title="Games" code={`${games.length} HITS //`} as="section">
             {games.length === 0 ? (
               <p className="font-mono text-sm text-darkgreen">
-                No cartridges match “{searchParams.q}”.
+                No games match “{q}”.
               </p>
             ) : (
               <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
@@ -90,7 +164,7 @@ export default function SearchPage({
                       className="flex items-center gap-3 py-2 hover:bg-vanilla-deep/30"
                     >
                       <span className="flex h-9 w-9 items-center justify-center border-2 border-bean bg-vanilla font-display text-lg font-black text-bloodred shadow-bevel">
-                        {u.displayName[0]}
+                        {u.displayName[0]?.toUpperCase()}
                       </span>
                       <span className="font-body text-sm font-semibold text-bean">
                         {u.displayName}

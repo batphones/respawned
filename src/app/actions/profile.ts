@@ -1,0 +1,74 @@
+"use server";
+
+import { z } from "zod";
+import { revalidatePath } from "next/cache";
+import { getSessionUser } from "@/lib/supabase/server";
+import { prisma } from "@/lib/prisma";
+import type { ActionResult } from "./reviews";
+
+const ProfileInput = z.object({
+  displayName: z.string().max(60).default(""),
+  pronouns: z.string().max(40).default(""),
+  bio: z.string().max(500).default(""),
+  avatarUrl: z.string().max(500).default(""),
+  bannerUrl: z.string().max(500).default(""),
+  skin: z.string().default("default"),
+});
+
+export type ProfileInput = z.input<typeof ProfileInput>;
+
+function okUrlOrEmpty(v: string): boolean {
+  if (!v) return true;
+  try {
+    const p = new URL(v).protocol;
+    return p === "http:" || p === "https:";
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Persist the signed-in user's profile. Auth enforced server-side; RLS on
+ * the profiles table is the database-level backstop. Image fields are
+ * link-based (paste a URL) — no file upload.
+ */
+export async function updateProfile(input: ProfileInput): Promise<ActionResult> {
+  const user = await getSessionUser();
+  if (!user) return { ok: false, error: "Log in to edit your profile." };
+
+  const parsed = ProfileInput.safeParse(input);
+  if (!parsed.success) {
+    return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid input." };
+  }
+  const d = parsed.data;
+
+  if (!okUrlOrEmpty(d.avatarUrl)) {
+    return { ok: false, error: "Profile picture must be a valid http(s) link." };
+  }
+  if (!okUrlOrEmpty(d.bannerUrl)) {
+    return { ok: false, error: "Banner must be a valid http(s) link." };
+  }
+
+  let username: string | undefined;
+  try {
+    const updated = await prisma.profile.update({
+      where: { id: user.id },
+      data: {
+        displayName: d.displayName.trim() || null,
+        pronouns: d.pronouns.trim() || null,
+        bio: d.bio,
+        avatarUrl: d.avatarUrl.trim() || null,
+        bannerUrl: d.bannerUrl.trim() || null,
+        skin: d.skin,
+      },
+      select: { username: true },
+    });
+    username = updated.username;
+  } catch {
+    return { ok: false, error: "Could not save your profile. Try again." };
+  }
+
+  if (username) revalidatePath(`/profile/${username}`);
+  revalidatePath("/settings");
+  return { ok: true };
+}

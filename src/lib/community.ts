@@ -1,6 +1,117 @@
 import "server-only";
 import { prisma } from "@/lib/prisma";
 import { getSessionUser } from "@/lib/supabase/server";
+import type { ReviewRecord } from "@/lib/types";
+
+export type DbReviewView = ReviewRecord & { gameTitle: string };
+
+type DbReviewRow = {
+  id: string;
+  gameId: string;
+  rating: number;
+  text: string;
+  tags: string[];
+  platform: string;
+  status: string;
+  spoiler: boolean;
+  playedOn: Date;
+  user: { username: string };
+  game: { title: string };
+  _count: { likes: number };
+};
+
+function shapeReview(r: DbReviewRow): DbReviewView {
+  return {
+    id: r.id,
+    gameId: r.gameId,
+    username: r.user.username,
+    rating: r.rating,
+    text: r.text,
+    tags: r.tags,
+    platform: r.platform,
+    status: r.status as ReviewRecord["status"],
+    spoiler: r.spoiler,
+    likes: r._count.likes,
+    playedOn: r.playedOn.toISOString().slice(0, 10),
+    gameTitle: r.game.title,
+  };
+}
+
+const reviewInclude = {
+  user: { select: { username: true } },
+  game: { select: { title: true } },
+  _count: { select: { likes: true } },
+} as const;
+
+/** Real reviews for a game from the DB, newest first. */
+export async function getDbReviewsForGame(
+  gameId: string,
+): Promise<DbReviewView[]> {
+  if (dbDown) return [];
+  try {
+    const rows = await prisma.review.findMany({
+      where: { gameId },
+      orderBy: { playedOn: "desc" },
+      include: reviewInclude,
+    });
+    return rows.map(shapeReview);
+  } catch {
+    noteDbError();
+    return [];
+  }
+}
+
+/** Real reviews by a user (their diary), newest first. */
+export async function getDbReviewsForUser(
+  userId: string,
+): Promise<DbReviewView[]> {
+  if (dbDown) return [];
+  try {
+    const rows = await prisma.review.findMany({
+      where: { userId },
+      orderBy: { playedOn: "desc" },
+      include: reviewInclude,
+    });
+    return rows.map(shapeReview);
+  } catch {
+    noteDbError();
+    return [];
+  }
+}
+
+export interface FeaturedScreenshotView {
+  id: string;
+  gameId: string;
+  gameTitle: string;
+  imageUrl: string;
+  caption: string | null;
+  username: string | null;
+}
+
+/** Recent featured screenshots for the home carousel. */
+export async function getFeaturedScreenshots(
+  limit = 12,
+): Promise<FeaturedScreenshotView[]> {
+  if (dbDown) return [];
+  try {
+    const rows = await prisma.featuredScreenshot.findMany({
+      orderBy: { createdAt: "desc" },
+      take: limit,
+      include: { user: { select: { username: true } } },
+    });
+    return rows.map((r) => ({
+      id: r.id,
+      gameId: r.gameId,
+      gameTitle: r.gameTitle,
+      imageUrl: r.imageUrl,
+      caption: r.caption,
+      username: r.user?.username ?? null,
+    }));
+  } catch {
+    noteDbError();
+    return [];
+  }
+}
 
 // Once the database has proven unreachable in this process (mock mode /
 // wrong DATABASE_URL), stop retrying so every page stays fast. Reset on

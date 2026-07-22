@@ -19,24 +19,26 @@ datasource db {
 model Profile {
   id String @id @db.Uuid // == auth.users.id
 
-  username  String  @unique
-  bio       String  @default("")
-  pronouns  String?
-  skin      String  @default("default")
-  avatarUrl String? @map("avatar_url")
-  bannerUrl String? @map("banner_url")
+  username    String  @unique
+  displayName String? @map("display_name")
+  bio         String  @default("")
+  pronouns    String?
+  skin        String  @default("default")
+  avatarUrl   String? @map("avatar_url")
+  bannerUrl   String? @map("banner_url")
 
-  reviews            Review[]
-  favoriteLists      FavoriteList[]
-  following          Follow[]            @relation("follower")
-  followers          Follow[]            @relation("followee")
-  likes              Like[]
-  comments           Comment[]
-  forumPosts         ForumPost[]
-  forumComments      ForumComment[]
-  pollVotes          PollVote[]
-  soundtrackRecs     SoundtrackRec[]
-  soundtrackRecVotes SoundtrackRecVote[]
+  reviews             Review[]
+  favoriteLists       FavoriteList[]
+  following           Follow[]             @relation("follower")
+  followers           Follow[]             @relation("followee")
+  likes               Like[]
+  comments            Comment[]
+  forumPosts          ForumPost[]
+  forumComments       ForumComment[]
+  pollVotes           PollVote[]
+  soundtrackRecs      SoundtrackRec[]
+  soundtrackRecVotes  SoundtrackRecVote[]
+  featuredScreenshots FeaturedScreenshot[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -298,4 +300,21 @@ model SoundtrackRecVote {
 
   @@unique([recId, userId]) // one upvote per track per user
   @@map("soundtrack_rec_votes")
+}
+
+// ---------- Featured screenshots (home carousel) ----------
+
+model FeaturedScreenshot {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id") @db.Uuid
+  gameId    String   @map("game_id") // slug; may be a RAWG-only game (no FK)
+  gameTitle String   @map("game_title")
+  imageUrl  String   @map("image_url")
+  caption   String?
+  createdAt DateTime @default(now())
+
+  user Profile @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([createdAt])
+  @@map("featured_screenshots")
 }

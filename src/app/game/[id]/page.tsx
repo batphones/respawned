@@ -8,14 +8,18 @@ import { RatingDisplay } from "@/components/retro/RatingControl";
 import { ReviewCard } from "@/components/ReviewCard";
 import { GameCard } from "@/components/GameCard";
 import { SoundtrackRecsPanel } from "@/components/community/SoundtrackRecsPanel";
-import { getSoundtrackRecs } from "@/lib/community";
+import { getSoundtrackRecs, getDbReviewsForGame } from "@/lib/community";
 import { getGameForDisplay } from "@/lib/gameDisplay";
 import { getSessionUser } from "@/lib/supabase/server";
-import { GAMES, getGame } from "@/data/games";
+import { GAMES } from "@/data/games";
 import { reviewsForGame } from "@/data/mock";
 
-export function generateMetadata({ params }: { params: { id: string } }): Metadata {
-  const game = getGame(params.id);
+export async function generateMetadata({
+  params,
+}: {
+  params: { id: string };
+}): Promise<Metadata> {
+  const game = await getGameForDisplay(params.id);
   return { title: game ? game.title : "Not found" };
 }
 
@@ -23,11 +27,13 @@ export default async function GamePage({ params }: { params: { id: string } }) {
   const game = await getGameForDisplay(params.id);
   if (!game) notFound();
 
-  const reviews = reviewsForGame(game.id);
-  const [soundtrackRecs, user] = await Promise.all([
+  const [soundtrackRecs, dbReviews, user] = await Promise.all([
     getSoundtrackRecs(game.id),
+    getDbReviewsForGame(game.id),
     getSessionUser(),
   ]);
+  // Real logged reviews first, then any bundled demo reviews for the fixture.
+  const reviews = [...dbReviews, ...reviewsForGame(game.id)];
   const similar = GAMES.filter(
     (g) => g.id !== game.id && g.genres.some((x) => game.genres.includes(x)),
   )
