@@ -117,21 +117,23 @@ export async function getFeaturedScreenshots(
 // wrong DATABASE_URL), stop retrying so every page stays fast. Reset on
 // server restart.
 let dbDown = false;
+let loggedDbError = false;
 function noteDbError(e?: unknown) {
-  if (!dbDown) {
-    // Surface the real reason once (shows up in Vercel runtime logs).
-    const url = process.env.DATABASE_URL ?? "";
+  const url = process.env.DATABASE_URL ?? "";
+  // No DATABASE_URL at all = mock mode: stop retrying so pages stay fast.
+  // When it IS configured, a failure is likely a transient serverless
+  // hiccup — DON'T poison every future read; just log the first one.
+  if (!url) {
+    dbDown = true;
+    return;
+  }
+  if (!loggedDbError) {
+    loggedDbError = true;
     console.error(
-      "[respawned] DB unreachable —",
-      "DATABASE_URL set:",
-      Boolean(url),
-      "| len:",
-      url.length,
-      "|",
+      "[respawned] DB error (configured) —",
       e instanceof Error ? e.message : String(e),
     );
   }
-  dbDown = true;
 }
 
 /**

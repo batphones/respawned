@@ -3,7 +3,7 @@
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { getSessionUser } from "@/lib/supabase/server";
-import { prisma } from "@/lib/prisma";
+import { prisma, withDbRetry } from "@/lib/prisma";
 import type { ActionResult } from "./reviews";
 
 const FavoriteGame = z.object({
@@ -64,22 +64,25 @@ export async function updateProfile(input: ProfileInput): Promise<ActionResult> 
 
   let username: string | undefined;
   try {
-    const updated = await prisma.profile.update({
-      where: { id: user.id },
-      data: {
-        displayName: d.displayName.trim() || null,
-        pronouns: d.pronouns.trim() || null,
-        bio: d.bio,
-        avatarUrl: d.avatarUrl.trim() || null,
-        bannerUrl: d.bannerUrl.trim() || null,
-        skin: d.skin,
-        favoriteGames: d.favoriteGames,
-        favoriteCharacters: d.favoriteCharacters,
-      },
-      select: { username: true },
-    });
+    const updated = await withDbRetry(() =>
+      prisma.profile.update({
+        where: { id: user.id },
+        data: {
+          displayName: d.displayName.trim() || null,
+          pronouns: d.pronouns.trim() || null,
+          bio: d.bio,
+          avatarUrl: d.avatarUrl.trim() || null,
+          bannerUrl: d.bannerUrl.trim() || null,
+          skin: d.skin,
+          favoriteGames: d.favoriteGames,
+          favoriteCharacters: d.favoriteCharacters,
+        },
+        select: { username: true },
+      }),
+    );
     username = updated.username;
-  } catch {
+  } catch (e) {
+    console.error("[respawned] updateProfile —", e instanceof Error ? e.message : e);
     return { ok: false, error: "Could not save your profile. Try again." };
   }
 

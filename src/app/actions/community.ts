@@ -3,7 +3,7 @@
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { getSessionUser } from "@/lib/supabase/server";
-import { prisma } from "@/lib/prisma";
+import { prisma, withDbRetry } from "@/lib/prisma";
 import type { ActionResult } from "./reviews";
 
 // Prisma unique-constraint violation
@@ -32,9 +32,11 @@ export async function voteOnPoll(
     });
     if (existing) return { ok: false, error: "You've already voted in this poll." };
 
-    await prisma.pollVote.create({
-      data: { pollId, optionId, userId: user.id },
-    });
+    await withDbRetry(() =>
+      prisma.pollVote.create({
+        data: { pollId, optionId, userId: user.id },
+      }),
+    );
   } catch (e) {
     if (isUniqueViolation(e)) {
       return { ok: false, error: "You've already voted in this poll." };
@@ -114,18 +116,21 @@ export async function submitSoundtrackRec(
   }
 
   try {
-    await ensureGame(parsed.data.game); // upsert so the FK resolves for RAWG games
-    await prisma.soundtrackRec.create({
-      data: {
-        gameId: parsed.data.game.slug,
-        userId: user.id,
-        trackTitle: parsed.data.trackTitle,
-        artist: parsed.data.artist,
-        url: parsed.data.url,
-        note: parsed.data.note || null,
-      },
+    await withDbRetry(async () => {
+      await ensureGame(parsed.data.game); // upsert so the FK resolves for RAWG games
+      await prisma.soundtrackRec.create({
+        data: {
+          gameId: parsed.data.game.slug,
+          userId: user.id,
+          trackTitle: parsed.data.trackTitle,
+          artist: parsed.data.artist,
+          url: parsed.data.url,
+          note: parsed.data.note || null,
+        },
+      });
     });
-  } catch {
+  } catch (e) {
+    console.error("[respawned] submitSoundtrackRec —", e instanceof Error ? e.message : e);
     return { ok: false, error: "Could not save the track. Try again." };
   }
 
@@ -145,9 +150,9 @@ export async function upvoteSoundtrackRec(recId: string): Promise<ActionResult> 
     });
     if (!rec) return { ok: false, error: "That track no longer exists." };
 
-    await prisma.soundtrackRecVote.create({
-      data: { recId, userId: user.id },
-    });
+    await withDbRetry(() =>
+      prisma.soundtrackRecVote.create({ data: { recId, userId: user.id } }),
+    );
     revalidatePath(`/game/${rec.gameId}`);
   } catch (e) {
     if (isUniqueViolation(e)) {

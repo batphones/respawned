@@ -3,7 +3,7 @@
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { getSessionUser } from "@/lib/supabase/server";
-import { prisma } from "@/lib/prisma";
+import { prisma, withDbRetry } from "@/lib/prisma";
 
 // The picked game, from the RAWG typeahead (or fixture fallback). We
 // upsert it into the games table so the review's FK resolves and the
@@ -49,35 +49,38 @@ export async function createReview(input: ReviewInput): Promise<ActionResult> {
 
   const { game, ...data } = parsed.data;
   try {
-    // Ensure the game exists locally (id = slug, matching the fixture seed).
-    await prisma.game.upsert({
-      where: { id: game.slug },
-      create: {
-        id: game.slug,
-        slug: game.slug,
-        rawgId: game.rawgId,
-        title: game.title,
-        coverUrl: game.coverUrl,
-        genres: game.genres,
-        platforms: game.platforms,
-        releaseDate: game.year ? new Date(`${game.year}-01-01`) : null,
-      },
-      update: {}, // keep whatever's already synced
-    });
+    await withDbRetry(async () => {
+      // Ensure the game exists locally (id = slug, matching the fixture seed).
+      await prisma.game.upsert({
+        where: { id: game.slug },
+        create: {
+          id: game.slug,
+          slug: game.slug,
+          rawgId: game.rawgId,
+          title: game.title,
+          coverUrl: game.coverUrl,
+          genres: game.genres,
+          platforms: game.platforms,
+          releaseDate: game.year ? new Date(`${game.year}-01-01`) : null,
+        },
+        update: {}, // keep whatever's already synced
+      });
 
-    await prisma.review.create({
-      data: {
-        userId: user.id,
-        gameId: game.slug,
-        rating: data.rating,
-        text: data.text,
-        tags: data.tags,
-        platform: data.platform,
-        status: data.status,
-        spoiler: data.spoiler,
-      },
+      await prisma.review.create({
+        data: {
+          userId: user.id,
+          gameId: game.slug,
+          rating: data.rating,
+          text: data.text,
+          tags: data.tags,
+          platform: data.platform,
+          status: data.status,
+          spoiler: data.spoiler,
+        },
+      });
     });
-  } catch {
+  } catch (e) {
+    console.error("[respawned] createReview failed —", e instanceof Error ? e.message : e);
     return { ok: false, error: "Could not save the review. Try again." };
   }
 
