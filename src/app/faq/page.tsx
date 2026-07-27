@@ -86,8 +86,8 @@ export default function FaqPage() {
       ))}
       <p className="font-mono text-xs text-darkgreen">
         Question not covered? Write in:{" "}
-        <a href="mailto:sharicegus@gmail.com" className="text-bloodred underline">
-          sharicegus@gmail.com
+        <a href="mailto:respawnedapp@gmail.com" className="text-bloodred underline">
+          respawnedapp@gmail.com
         </a>
       </p>
     </div>

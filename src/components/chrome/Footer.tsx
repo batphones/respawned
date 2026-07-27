@@ -20,7 +20,7 @@ export function Footer() {
               Credits
             </Link>
             <a
-              href="mailto:sharicegus@gmail.com"
+              href="mailto:respawnedapp@gmail.com"
               className="font-mono text-xs uppercase tracking-wide text-vanilla/80 underline-offset-2 hover:text-vanilla hover:underline"
             >
               Contact
