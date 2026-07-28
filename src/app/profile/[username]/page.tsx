@@ -68,6 +68,10 @@ export default async function ProfilePage({
   const favGame = favRecords[0];
   const otherFaves = [favRecords[1], favRecords[2], favRecords[3]];
 
+  const wishlistRecords = user.wishlistGames.map(
+    (f) => getGame(f.slug) ?? favToRecord(f),
+  );
+
   const gameSlot = (g: GameRecord | undefined, n: number) =>
     g ? (
       <GameCard game={g} />
@@ -352,6 +356,38 @@ export default async function ProfilePage({
                     </Link>
                   ))}
                 </div>
+              )}
+            </RetroWindow>
+          </div>
+
+          {/* wishlist / to-be-played — full-width row */}
+          <div className="col-span-2 lg:col-span-5 lg:col-start-1 lg:row-start-4">
+            <RetroWindow
+              title="Wishlist"
+              code={`${wishlistRecords.length} TO PLAY //`}
+              skinned
+              className="h-full"
+            >
+              {wishlistRecords.length === 0 ? (
+                <p className="font-mono text-sm text-darkgreen">
+                  Nothing queued yet. Add to-be-played games from{" "}
+                  <Link href="/settings" className="text-bloodred underline">
+                    Settings →
+                  </Link>
+                </p>
+              ) : (
+                <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-6">
+                  {wishlistRecords.map((g) => (
+                    <li key={g.id}>
+                      <Link href={`/game/${g.id}`} className="block">
+                        <GameCover game={g} />
+                        <span className="mt-1 block truncate font-body text-[11px] font-semibold text-bean">
+                          {g.title}
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
               )}
             </RetroWindow>
           </div>

@@ -31,6 +31,7 @@ model Profile {
   bannerUrl          String? @map("banner_url")
   favoriteGames      Json?   @map("favorite_games") // [{slug,title,coverUrl}]
   favoriteCharacters Json?   @map("favorite_characters") // [{name,gameSlug,gameTitle}]
+  wishlistGames      Json?   @map("wishlist_games") // [{slug,title,coverUrl}] — to-be-played
 
   reviews             Review[]
   favoriteLists       FavoriteList[]

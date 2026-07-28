@@ -25,6 +25,7 @@ export interface ProfileView {
   joined: string; // YYYY-MM-DD
   favoriteGames: FavoriteGame[];
   favoriteCharacters: FavoriteCharacter[];
+  wishlistGames: FavoriteGame[]; // to-be-played queue
   followers: number;
   following: number;
   reviews: DbReviewView[]; // shaped diary entries (gameTitle carried)
@@ -45,6 +46,15 @@ function asFavChars(v: unknown): FavoriteCharacter[] {
     .filter((x): x is FavoriteCharacter => Boolean(x && typeof x === "object" && "name" in x))
     .slice(0, 6);
 }
+function asWishlist(v: unknown): FavoriteGame[] {
+  if (!Array.isArray(v)) return [];
+  return v
+    .filter((x): x is FavoriteGame => Boolean(x && typeof x === "object" && "slug" in x))
+    .slice(0, WISHLIST_MAX);
+}
+
+/** Max games a user can queue in their to-be-played wishlist. */
+export const WISHLIST_MAX = 12;
 
 /**
  * Unified profile view. Real accounts live in the DB (created on signup);
@@ -76,6 +86,7 @@ export async function getProfileView(
         })
         .filter((x): x is FavoriteGame => Boolean(x)),
       favoriteCharacters: [],
+      wishlistGames: [],
       followers: mock.followers.length,
       following: mock.following.length,
       reviews: reviewsByUser(mock.username).map((r) => ({
@@ -111,6 +122,7 @@ export async function getProfileView(
       joined: p.createdAt.toISOString().slice(0, 10),
       favoriteGames: asFavGames(p.favoriteGames),
       favoriteCharacters: asFavChars(p.favoriteCharacters),
+      wishlistGames: asWishlist(p.wishlistGames),
       followers,
       following,
       reviews,
@@ -138,6 +150,7 @@ export interface MyProfile {
   bannerUrl: string;
   favoriteGames: FavoriteGame[];
   favoriteCharacters: FavoriteCharacter[];
+  wishlistGames: FavoriteGame[];
 }
 
 /** The signed-in user's editable profile (for the settings form), or null. */
@@ -155,6 +168,7 @@ export async function getMyProfile(userId: string): Promise<MyProfile | null> {
       bannerUrl: p.bannerUrl ?? "",
       favoriteGames: asFavGames(p.favoriteGames),
       favoriteCharacters: asFavChars(p.favoriteCharacters),
+      wishlistGames: asWishlist(p.wishlistGames),
     };
   } catch (e) {
     console.error(

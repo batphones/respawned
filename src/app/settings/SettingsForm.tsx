@@ -32,6 +32,7 @@ export function SettingsForm({ profile }: { profile: MyProfile }) {
   const [favChars, setFavChars] = useState<FavoriteCharacter[]>(
     profile.favoriteCharacters,
   );
+  const [wishlist, setWishlist] = useState<FavoriteGame[]>(profile.wishlistGames);
   const [charGame, setCharGame] = useState<GameSearchResult | null>(null);
   const [charName, setCharName] = useState("");
 
@@ -39,6 +40,14 @@ export function SettingsForm({ profile }: { profile: MyProfile }) {
     if (!g) return;
     setFavGames((cur) =>
       cur.length >= 4 || cur.some((x) => x.slug === g.slug)
+        ? cur
+        : [...cur, { slug: g.slug, title: g.title, coverUrl: g.coverUrl }],
+    );
+  }
+  function addWishlistGame(g: GameSearchResult | null) {
+    if (!g) return;
+    setWishlist((cur) =>
+      cur.length >= 12 || cur.some((x) => x.slug === g.slug)
         ? cur
         : [...cur, { slug: g.slug, title: g.title, coverUrl: g.coverUrl }],
     );
@@ -76,6 +85,7 @@ export function SettingsForm({ profile }: { profile: MyProfile }) {
         skin,
         favoriteGames: favGames,
         favoriteCharacters: favChars,
+        wishlistGames: wishlist,
       });
       if (res.ok) {
         setSaved(true);
@@ -222,6 +232,50 @@ export function SettingsForm({ profile }: { profile: MyProfile }) {
                   type="button"
                   aria-label={`Remove ${g.title}`}
                   onClick={() => setFavGames((cur) => cur.filter((x) => x.slug !== g.slug))}
+                  className="absolute -right-1.5 -top-1.5 z-10 flex h-5 w-5 items-center justify-center border-2 border-bean bg-vanilla font-mono text-[10px] text-bloodred shadow-bevel hover:bg-vanilla-soft"
+                >
+                  ✕
+                </button>
+                {g.coverUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={g.coverUrl} alt="" className="aspect-[3/4] w-full object-cover" />
+                ) : (
+                  <span className="flex aspect-[3/4] items-center justify-center bg-vanilla-deep font-pixel text-[8px] uppercase text-darkgreen">
+                    no art
+                  </span>
+                )}
+                <span className="mt-1 block truncate font-body text-[11px] font-semibold text-bean">
+                  {g.title}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </RetroWindow>
+
+      <RetroWindow title="Wishlist" code={`${wishlist.length}/12 TO PLAY //`}>
+        <p className="mb-3 font-mono text-xs text-darkgreen">
+          Games you want to get to — search and queue up to 12.
+        </p>
+        {wishlist.length < 12 && (
+          <div className="mb-3">
+            {/* value stays null so the bar keeps searching for the next pick */}
+            <GameSearchSelect value={null} onChange={addWishlistGame} />
+          </div>
+        )}
+        {wishlist.length === 0 ? (
+          <p className="font-mono text-xs text-darkgreen-soft">Nothing queued yet.</p>
+        ) : (
+          <ul className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+            {wishlist.map((g) => (
+              <li
+                key={g.slug}
+                className="relative border-2 border-bean bg-vanilla p-1 shadow-bevel"
+              >
+                <button
+                  type="button"
+                  aria-label={`Remove ${g.title}`}
+                  onClick={() => setWishlist((cur) => cur.filter((x) => x.slug !== g.slug))}
                   className="absolute -right-1.5 -top-1.5 z-10 flex h-5 w-5 items-center justify-center border-2 border-bean bg-vanilla font-mono text-[10px] text-bloodred shadow-bevel hover:bg-vanilla-soft"
                 >
                   ✕

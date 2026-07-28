@@ -26,6 +26,7 @@ const ProfileInput = z.object({
   skin: z.string().default("default"),
   favoriteGames: z.array(FavoriteGame).max(4).default([]),
   favoriteCharacters: z.array(FavoriteCharacter).max(6).default([]),
+  wishlistGames: z.array(FavoriteGame).max(12).default([]),
 });
 
 export type ProfileInput = z.input<typeof ProfileInput>;
@@ -76,6 +77,7 @@ export async function updateProfile(input: ProfileInput): Promise<ActionResult> 
           skin: d.skin,
           favoriteGames: d.favoriteGames,
           favoriteCharacters: d.favoriteCharacters,
+          wishlistGames: d.wishlistGames,
         },
         select: { username: true },
       }),
